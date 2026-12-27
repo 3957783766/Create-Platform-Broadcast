@@ -1,5 +1,7 @@
 package com.stationbroadcast.block;
 
+import com.stationbroadcast.auto.AutoBroadcastManager;
+import com.stationbroadcast.auto.AutoBroadcastState;
 import com.stationbroadcast.config.SpeakerConfig;
 import com.stationbroadcast.menu.StationSpeakerMenu;
 import com.stationbroadcast.registry.ModBlockEntities;
@@ -23,12 +25,15 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvider {
     public static final int TRIGGER_COOLDOWN_TICKS = 10;
+    public static final String AUTO_STATE_TAG = "AutoState";
 
     private SpeakerConfig config = SpeakerConfig.DEFAULT;
     private boolean lastRedstonePowered;
     private boolean redstoneInitialized;
     private boolean triggerUsed;
     private long lastTriggerGameTime;
+    private AutoBroadcastState autoState = new AutoBroadcastState();
+    private long lastAutoCheckGameTime = Long.MIN_VALUE;
 
     public StationSpeakerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STATION_SPEAKER.get(), pos, state);
@@ -39,13 +44,30 @@ public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvid
     }
 
     public void setConfig(SpeakerConfig newConfig) {
-        this.config = newConfig == null ? SpeakerConfig.DEFAULT : newConfig;
+        SpeakerConfig oldConfig = this.config;
+        SpeakerConfig sanitized = newConfig == null ? SpeakerConfig.DEFAULT : newConfig;
+        if (!oldConfig.auto().boundStation().equals(sanitized.auto().boundStation())) {
+            this.autoState.clear();
+        }
+        this.config = sanitized;
         this.setChanged();
         Level level = this.level;
         if (level != null && !level.isClientSide()) {
             BlockState state = this.getBlockState();
             level.sendBlockUpdated(this.getBlockPos(), state, state, Block.UPDATE_ALL);
         }
+    }
+
+    public AutoBroadcastState getAutoState() {
+        return autoState;
+    }
+
+    public long getLastAutoCheckGameTime() {
+        return lastAutoCheckGameTime;
+    }
+
+    public void setLastAutoCheckGameTime(long gameTime) {
+        this.lastAutoCheckGameTime = gameTime;
     }
 
     public boolean tryStartTrigger(long gameTime) {
@@ -68,21 +90,21 @@ public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvid
             // that is already powered must not fire until the next rising edge.
             speaker.redstoneInitialized = true;
             speaker.lastRedstonePowered = powered;
-            return;
+        } else if (powered != speaker.lastRedstonePowered) {
+            speaker.lastRedstonePowered = powered;
+            if (powered && speaker.config.redstoneEnabled()) {
+                BroadcastManager.trigger(serverLevel, pos, speaker, null);
+            }
         }
-        if (powered == speaker.lastRedstonePowered) {
-            return;
-        }
-        speaker.lastRedstonePowered = powered;
-        if (powered && speaker.config.redstoneEnabled()) {
-            BroadcastManager.trigger(serverLevel, pos, speaker, null);
-        }
+        AutoBroadcastManager.tick(serverLevel, pos, speaker);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.config = SpeakerConfig.fromNbt(tag);
+        this.autoState = AutoBroadcastState.fromNbt(tag, AUTO_STATE_TAG);
+        this.lastAutoCheckGameTime = Long.MIN_VALUE;
         // Re-establish the redstone baseline on the first tick after loading so
         // chunk reloads never emit a spurious broadcast.
         this.redstoneInitialized = false;
@@ -92,6 +114,7 @@ public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvid
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         this.config.writeTo(tag);
+        this.autoState.writeTo(tag, AUTO_STATE_TAG);
     }
 
     @Override

@@ -1,12 +1,15 @@
 package com.stationbroadcast.server;
 
 import com.stationbroadcast.StationBroadcastMod;
+import com.stationbroadcast.auto.AutoBroadcastEngine;
 import com.stationbroadcast.block.StationSpeakerBlockEntity;
+import com.stationbroadcast.compat.RailwayNavigatorCompat;
 import com.stationbroadcast.compat.SableCompat;
 import com.stationbroadcast.config.SpeakerConfig;
 import com.stationbroadcast.network.BroadcastS2CPayload;
 import com.stationbroadcast.network.SyncSpeakerConfigS2CPayload;
 import com.stationbroadcast.text.BroadcastScript;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -50,6 +53,8 @@ public final class BroadcastManager {
             return;
         }
         speaker.setConfig(sanitized);
+        boolean railwayAvailable = RailwayNavigatorCompat.isActive();
+        List<String> stations = railwayAvailable ? RailwayNavigatorCompat.knownStations() : List.of();
         Vec3 center = speakerWorldPosition(player.serverLevel(), pos);
         for (ServerPlayer other : player.serverLevel().players()) {
             if (other != player && other.distanceToSqr(center) > MAX_USE_DISTANCE * MAX_USE_DISTANCE) {
@@ -60,14 +65,16 @@ public final class BroadcastManager {
             }
             try {
                 PacketDistributor.sendToPlayer(other,
-                        new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), other == player));
+                        new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), other == player,
+                                stations, railwayAvailable));
             } catch (RuntimeException e) {
                 LOGGER.warn("Failed to sync speaker config to {}: {}", other.getGameProfile().getName(), e.toString());
             }
         }
-        LOGGER.info("Speaker config saved at {} in {} by {} (radius={}, volume={}, speed={})",
+        LOGGER.info("Speaker config saved at {} in {} by {} (radius={}, volume={}, speed={}, autoEnabled={}, station={})",
                 pos.toShortString(), player.serverLevel().dimension().location(),
-                player.getGameProfile().getName(), sanitized.radius(), sanitized.volume(), sanitized.speed());
+                player.getGameProfile().getName(), sanitized.radius(), sanitized.volume(), sanitized.speed(),
+                sanitized.auto().enabled(), sanitized.auto().boundStation());
     }
 
     public static void handleManualTrigger(ServerPlayer player, BlockPos pos) {
@@ -160,6 +167,47 @@ public final class BroadcastManager {
             source.displayClientMessage(
                     Component.translatable("message.stationbroadcast.triggered", recipients).withStyle(ChatFormatting.GREEN), true);
         }
+        return recipients;
+    }
+
+    /**
+     * Sends a server-driven automatic train announcement using independent
+     * auto-broadcast audio/radius settings. Does not consume the manual
+     * trigger cooldown so automatic and manual broadcasts do not block each other.
+     */
+    public static int broadcastAuto(ServerLevel level, BlockPos pos, StationSpeakerBlockEntity speaker,
+                                    AutoBroadcastEngine.Action action) {
+        if (level == null || pos == null || speaker == null || action == null || !level.isLoaded(pos)) {
+            return 0;
+        }
+        BroadcastScript script = BroadcastScript.parse(action.text());
+        if (script.isEmpty()) {
+            return 0;
+        }
+        SpeakerConfig config = speaker.getConfig();
+        BroadcastS2CPayload payload = new BroadcastS2CPayload(
+                action.text(), action.volume(), action.speed(), config.playStart(), config.playEnd());
+        Vec3 center = speakerWorldPosition(level, pos);
+        double radiusSq = (double) action.radius() * (double) action.radius();
+        int recipients = 0;
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(center) > radiusSq) {
+                continue;
+            }
+            if (!((ICommonPacketListener) player.connection).hasChannel(BroadcastS2CPayload.TYPE)) {
+                continue;
+            }
+            try {
+                PacketDistributor.sendToPlayer(player, payload);
+                recipients++;
+            } catch (RuntimeException e) {
+                LOGGER.warn("Failed to send auto broadcast to {}: {}",
+                        player.getGameProfile().getName(), e.toString());
+            }
+        }
+        LOGGER.info("Auto broadcast ({}) triggered at {} in {}: text=\"{}\", station={}, radius={}, recipients={}, volume={}, speed={}",
+                action.kind(), pos.toShortString(), level.dimension().location(), action.text(),
+                config.auto().boundStation(), action.radius(), recipients, action.volume(), action.speed());
         return recipients;
     }
 }

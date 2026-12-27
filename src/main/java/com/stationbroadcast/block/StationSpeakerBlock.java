@@ -1,6 +1,7 @@
 package com.stationbroadcast.block;
 
 import com.mojang.serialization.MapCodec;
+import com.stationbroadcast.compat.RailwayNavigatorCompat;
 import com.stationbroadcast.network.SyncSpeakerConfigS2CPayload;
 import com.stationbroadcast.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -85,8 +86,11 @@ public class StationSpeakerBlock extends BaseEntityBlock {
                 && level.getBlockEntity(pos) instanceof StationSpeakerBlockEntity speaker) {
             OptionalInt opened = ((IPlayerExtension) serverPlayer).openMenu(speaker, pos);
             if (opened.isPresent()) {
+                boolean railwayAvailable = RailwayNavigatorCompat.isActive();
                 PacketDistributor.sendToPlayer(serverPlayer,
-                        new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), false));
+                        new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), false,
+                                railwayAvailable ? RailwayNavigatorCompat.knownStations() : java.util.List.of(),
+                                railwayAvailable));
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

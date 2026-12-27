@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class ModNetwork {
-    public static final String PROTOCOL_VERSION = "1";
+    public static final String PROTOCOL_VERSION = "2";
 
     private ModNetwork() {
     }
@@ -28,7 +28,8 @@ public final class ModNetwork {
 
         registrar.playToClient(SyncSpeakerConfigS2CPayload.TYPE, SyncSpeakerConfigS2CPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
-                    ClientSpeakerConfigStore.put(payload.pos(), payload.config(), payload.afterSave());
+                    ClientSpeakerConfigStore.put(payload.pos(), payload.config(), payload.afterSave(),
+                            payload.stations(), payload.railwayAvailable());
                 }));
 
         registrar.playToServer(SaveSpeakerConfigC2SPayload.TYPE, SaveSpeakerConfigC2SPayload.STREAM_CODEC,

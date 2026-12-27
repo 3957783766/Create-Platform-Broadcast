@@ -4,11 +4,11 @@ license = "MIT"
 
 [[mods]]
 modId = "stationbroadcast"
-version = "1.0.2"
+version = "1.0.4"
 displayName = "Create: Platform Broadcast"
 authors = "StationBroadcast"
 logoFile = "icon.png"
-description = '''Create: Platform Broadcast adds a placeable station speaker block. Right-click to edit broadcast text, radius, volume, speed, jingles and redstone trigger options. The server sends broadcasts to players in range and each Windows client speaks them with the local Chinese SAPI voice (Microsoft Huihui Desktop preferred), with synthesized ding-dong / du jingles. Optionally compatible with Create Aeronautics / Sable moving sub-level contraptions.'''
+description = '''Create: Platform Broadcast adds a placeable station speaker block and its own creative tab. Right-click to edit broadcast text, radius, volume, speed, jingles and redstone trigger options. The server sends broadcasts to players in range and each Windows client speaks them with the local Chinese SAPI voice (Microsoft Huihui Desktop preferred), with synthesized ding-dong / du jingles. Optional Create Railways Navigator integration binds a speaker to a station and automatically announces train check-in start/stop, cancellations, delays and arrivals with customizable templates, filters and independent auto audio settings. Optionally compatible with Create Aeronautics / Sable moving sub-level contraptions.'''
 
 [[dependencies.stationbroadcast]]
 modId = "neoforge"
@@ -35,5 +35,12 @@ side = "BOTH"
 modId = "aeronautics"
 type = "optional"
 versionRange = "[1.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.stationbroadcast]]
+modId = "createrailwaysnavigator"
+type = "optional"
+versionRange = "[0.10.0,)"
 ordering = "AFTER"
 side = "BOTH"

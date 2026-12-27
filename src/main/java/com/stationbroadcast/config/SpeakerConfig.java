@@ -16,7 +16,8 @@ public record SpeakerConfig(
         boolean playStart,
         boolean playEnd,
         boolean redstoneEnabled,
-        boolean allowNonOp) {
+        boolean allowNonOp,
+        AutoSettings auto) {
 
     public static final int MAX_TEXT_LENGTH = 512;
     public static final int MIN_VOLUME = 0;
@@ -27,7 +28,7 @@ public record SpeakerConfig(
 
     public static final SpeakerConfig DEFAULT = new SpeakerConfig(
             "各位旅客请注意，开往远方的列车即将进站，请站在安全线以内候车。",
-            32, 80, 1.0, true, true, true, true);
+            32, 80, 1.0, true, true, true, true, AutoSettings.DEFAULT);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SpeakerConfig> STREAM_CODEC =
             StreamCodec.of(SpeakerConfig::encode, SpeakerConfig::decode);
@@ -37,6 +38,12 @@ public record SpeakerConfig(
         radius = snapRadius(radius);
         volume = clampVolume(volume);
         speed = clampSpeed(speed);
+        auto = auto == null ? AutoSettings.DEFAULT : auto;
+    }
+
+    public SpeakerConfig(String text, int radius, int volume, double speed,
+                         boolean playStart, boolean playEnd, boolean redstoneEnabled, boolean allowNonOp) {
+        this(text, radius, volume, speed, playStart, playEnd, redstoneEnabled, allowNonOp, AutoSettings.DEFAULT);
     }
 
     public static String sanitizeText(String raw) {
@@ -109,35 +116,40 @@ public record SpeakerConfig(
     }
 
     public SpeakerConfig withText(String newText) {
-        return new SpeakerConfig(newText, radius, volume, speed, playStart, playEnd, redstoneEnabled, allowNonOp);
+        return new SpeakerConfig(newText, radius, volume, speed, playStart, playEnd, redstoneEnabled, allowNonOp, auto);
     }
 
     public SpeakerConfig withRadius(int newRadius) {
-        return new SpeakerConfig(text, newRadius, volume, speed, playStart, playEnd, redstoneEnabled, allowNonOp);
+        return new SpeakerConfig(text, newRadius, volume, speed, playStart, playEnd, redstoneEnabled, allowNonOp, auto);
     }
 
     public SpeakerConfig withVolume(int newVolume) {
-        return new SpeakerConfig(text, radius, newVolume, speed, playStart, playEnd, redstoneEnabled, allowNonOp);
+        return new SpeakerConfig(text, radius, newVolume, speed, playStart, playEnd, redstoneEnabled, allowNonOp, auto);
     }
 
     public SpeakerConfig withSpeed(double newSpeed) {
-        return new SpeakerConfig(text, radius, volume, newSpeed, playStart, playEnd, redstoneEnabled, allowNonOp);
+        return new SpeakerConfig(text, radius, volume, newSpeed, playStart, playEnd, redstoneEnabled, allowNonOp, auto);
     }
 
     public SpeakerConfig withPlayStart(boolean newPlayStart) {
-        return new SpeakerConfig(text, radius, volume, speed, newPlayStart, playEnd, redstoneEnabled, allowNonOp);
+        return new SpeakerConfig(text, radius, volume, speed, newPlayStart, playEnd, redstoneEnabled, allowNonOp, auto);
     }
 
     public SpeakerConfig withPlayEnd(boolean newPlayEnd) {
-        return new SpeakerConfig(text, radius, volume, speed, playStart, newPlayEnd, redstoneEnabled, allowNonOp);
+        return new SpeakerConfig(text, radius, volume, speed, playStart, newPlayEnd, redstoneEnabled, allowNonOp, auto);
     }
 
     public SpeakerConfig withRedstoneEnabled(boolean newRedstoneEnabled) {
-        return new SpeakerConfig(text, radius, volume, speed, playStart, playEnd, newRedstoneEnabled, allowNonOp);
+        return new SpeakerConfig(text, radius, volume, speed, playStart, playEnd, newRedstoneEnabled, allowNonOp, auto);
     }
 
     public SpeakerConfig withAllowNonOp(boolean newAllowNonOp) {
-        return new SpeakerConfig(text, radius, volume, speed, playStart, playEnd, redstoneEnabled, newAllowNonOp);
+        return new SpeakerConfig(text, radius, volume, speed, playStart, playEnd, redstoneEnabled, newAllowNonOp, auto);
+    }
+
+    public SpeakerConfig withAuto(AutoSettings newAuto) {
+        return new SpeakerConfig(text, radius, volume, speed, playStart, playEnd, redstoneEnabled, allowNonOp,
+                newAuto == null ? AutoSettings.DEFAULT : newAuto);
     }
 
     public void writeTo(CompoundTag tag) {
@@ -149,6 +161,7 @@ public record SpeakerConfig(
         tag.putBoolean("PlayEnd", playEnd);
         tag.putBoolean("RedstoneEnabled", redstoneEnabled);
         tag.putBoolean("AllowNonOp", allowNonOp);
+        tag.put("Auto", auto.toNbt());
     }
 
     public static SpeakerConfig fromNbt(CompoundTag tag) {
@@ -164,7 +177,8 @@ public record SpeakerConfig(
         boolean playEnd = tag.contains("PlayEnd") ? tag.getBoolean("PlayEnd") : d.playEnd;
         boolean redstoneEnabled = tag.contains("RedstoneEnabled") ? tag.getBoolean("RedstoneEnabled") : d.redstoneEnabled;
         boolean allowNonOp = tag.contains("AllowNonOp") ? tag.getBoolean("AllowNonOp") : d.allowNonOp;
-        return new SpeakerConfig(text, radius, volume, speed, playStart, playEnd, redstoneEnabled, allowNonOp);
+        AutoSettings auto = tag.contains("Auto", 10) ? AutoSettings.fromNbt(tag.getCompound("Auto")) : AutoSettings.DEFAULT;
+        return new SpeakerConfig(text, radius, volume, speed, playStart, playEnd, redstoneEnabled, allowNonOp, auto);
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, SpeakerConfig config) {
@@ -176,10 +190,29 @@ public record SpeakerConfig(
         buf.writeBoolean(config.playEnd);
         buf.writeBoolean(config.redstoneEnabled);
         buf.writeBoolean(config.allowNonOp);
+        AutoSettings a = config.auto;
+        buf.writeBoolean(a.enabled());
+        buf.writeUtf(a.boundStation(), AutoSettings.MAX_STATION_LENGTH);
+        buf.writeUtf(a.startTemplate(), AutoSettings.MAX_TEMPLATE_LENGTH);
+        buf.writeUtf(a.stopTemplate(), AutoSettings.MAX_TEMPLATE_LENGTH);
+        buf.writeUtf(a.cancelTemplate(), AutoSettings.MAX_TEMPLATE_LENGTH);
+        buf.writeUtf(a.arrivalTemplate(), AutoSettings.MAX_TEMPLATE_LENGTH);
+        buf.writeVarInt(a.startLeadSeconds());
+        buf.writeVarInt(a.stopLeadSeconds());
+        buf.writeVarInt(a.repeatIntervalSeconds());
+        buf.writeBoolean(a.announceDelays());
+        buf.writeBoolean(a.announceCancelled());
+        buf.writeBoolean(a.announceArrival());
+        buf.writeUtf(a.lineFilter(), AutoSettings.MAX_FILTER_LENGTH);
+        buf.writeUtf(a.trainFilter(), AutoSettings.MAX_FILTER_LENGTH);
+        buf.writeUtf(a.platformFilter(), AutoSettings.MAX_FILTER_LENGTH);
+        buf.writeVarInt(a.radius());
+        buf.writeVarInt(a.volume());
+        buf.writeDouble(a.speed());
     }
 
     private static SpeakerConfig decode(RegistryFriendlyByteBuf buf) {
-        return new SpeakerConfig(
+        SpeakerConfig base = new SpeakerConfig(
                 buf.readUtf(MAX_TEXT_LENGTH),
                 buf.readVarInt(),
                 buf.readVarInt(),
@@ -188,5 +221,25 @@ public record SpeakerConfig(
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readBoolean());
+        AutoSettings auto = new AutoSettings(
+                buf.readBoolean(),
+                buf.readUtf(AutoSettings.MAX_STATION_LENGTH),
+                buf.readUtf(AutoSettings.MAX_TEMPLATE_LENGTH),
+                buf.readUtf(AutoSettings.MAX_TEMPLATE_LENGTH),
+                buf.readUtf(AutoSettings.MAX_TEMPLATE_LENGTH),
+                buf.readUtf(AutoSettings.MAX_TEMPLATE_LENGTH),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readBoolean(),
+                buf.readBoolean(),
+                buf.readBoolean(),
+                buf.readUtf(AutoSettings.MAX_FILTER_LENGTH),
+                buf.readUtf(AutoSettings.MAX_FILTER_LENGTH),
+                buf.readUtf(AutoSettings.MAX_FILTER_LENGTH),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readDouble());
+        return base.withAuto(auto);
     }
 }

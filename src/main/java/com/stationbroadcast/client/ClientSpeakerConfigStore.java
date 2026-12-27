@@ -15,7 +15,10 @@ import java.util.function.BiConsumer;
  * Client-side cache of the latest speaker configuration received from the server.
  */
 public final class ClientSpeakerConfigStore {
-    public record Snapshot(SpeakerConfig config, boolean afterSave) {
+    public record Snapshot(SpeakerConfig config, boolean afterSave, List<String> stations, boolean railwayAvailable) {
+        public Snapshot {
+            stations = stations == null ? List.of() : List.copyOf(stations);
+        }
     }
 
     private static final Logger LOGGER = StationBroadcastMod.LOGGER;
@@ -25,11 +28,12 @@ public final class ClientSpeakerConfigStore {
     private ClientSpeakerConfigStore() {
     }
 
-    public static void put(BlockPos pos, SpeakerConfig config, boolean afterSave) {
+    public static void put(BlockPos pos, SpeakerConfig config, boolean afterSave,
+                           List<String> stations, boolean railwayAvailable) {
         if (pos == null || config == null) {
             return;
         }
-        Snapshot snapshot = new Snapshot(config, afterSave);
+        Snapshot snapshot = new Snapshot(config, afterSave, stations, railwayAvailable);
         CONFIGS.put(pos, snapshot);
         for (BiConsumer<BlockPos, Snapshot> listener : LISTENERS) {
             try {
@@ -38,6 +42,10 @@ public final class ClientSpeakerConfigStore {
                 LOGGER.warn("Speaker config listener failed: {}", e.toString());
             }
         }
+    }
+
+    public static void put(BlockPos pos, SpeakerConfig config, boolean afterSave) {
+        put(pos, config, afterSave, List.of(), false);
     }
 
     public static Snapshot get(BlockPos pos) {

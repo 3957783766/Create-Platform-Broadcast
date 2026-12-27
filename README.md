@@ -25,7 +25,7 @@ StationBroadcastMod\
 
 ## 环境要求
 
-- Windows 10/11 或 Windows Server 2025（客户端需为 Windows 才能使用本地 TTS）
+- Windows 10/11 （客户端需为 Windows 才能使用本地 TTS）
 - JDK 21（`JAVA_HOME` 指向 JDK 21，`java -version` 应为 21.x）
 - Minecraft 1.21.1 + NeoForge 21.1.x（开发与测试使用 NeoForge 21.1.268）
 - 可选：Create 6.0.x（已在服务端与 Create 6.0.10 共同启动验证）
@@ -47,7 +47,7 @@ Git Bash 下可使用 `./gradlew build`。
 ## 安装到服务端与客户端
 
 1. 服务端：把 `C:\Users\Administrator\Desktop\StationBroadcastMod\Built\stationbroadcast-1.0.0.jar` 复制到服务端游戏目录的 `mods\` 文件夹。
-2. 客户端：把**同一个** jar 复制到客户端启动器中该 NeoForge 1.21.1 实例的 `mods\` 文件夹（官方启动器通常为 `%APPDATA%\.minecraft\versions\<版本名>\mods`，第三方启动器为其对应版本目录下的 `mods`）。
+2. 客户端：把**同一个** jar 复制到客户端启动器中该 NeoForge 1.21.1 实例的 `mods\` 文件夹（启动器通常为 `%APPDATA%\.minecraft\versions\<版本名>\mods`，第三方启动器为其对应版本目录下的 `mods`）。
 3. 服务端与客户端都需要安装 NeoForge 21.1.x 与 Java 21。若与其他模组（如 Create 6.0.x）联机，服务端和客户端应保持模组一致。
 4. 启动服务端与客户端进入同一世界/服务器。单人游戏同样内置服务端逻辑，可直接测试。
 

@@ -1,7 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.function.Consumer;
-
 /** Compile-time stub only (never packaged). Matches NeoForge 21.1 binary layout. */
 public class CreativeModeTab {
     private CreativeModeTab() {
@@ -40,11 +38,11 @@ public class CreativeModeTab {
     public static class ItemDisplayParameters {
     }
 
-    public static class Output {
-        public void accept(ItemStack stack) {
-        }
+    public interface Output {
+        void accept(ItemStack stack);
 
-        public void accept(net.minecraft.world.level.ItemLike itemLike) {
+        default void accept(net.minecraft.world.level.ItemLike itemLike) {
+            accept(new ItemStack(itemLike));
         }
     }
 }

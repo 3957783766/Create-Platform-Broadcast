@@ -14,6 +14,7 @@ import java.util.function.BiConsumer;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -148,7 +149,7 @@ public class StationSpeakerScreen extends Screen implements MenuAccess<StationSp
         int colW = 180;
 
         // ----- Manual page -----
-        this.textBox = new MultiLineEditBox(this.font, x1, ct + 2, 380, 54,
+        this.textBox = new PageMultiLineEditBox(this.font, x1, ct + 2, 380, 54,
                 Component.translatable("gui.stationbroadcast.text.placeholder"),
                 Component.translatable("gui.stationbroadcast.text.title"));
         this.textBox.setCharacterLimit(SpeakerConfig.MAX_TEXT_LENGTH);
@@ -670,6 +671,31 @@ public class StationSpeakerScreen extends Screen implements MenuAccess<StationSp
         return Component.translatable(labelKey).append(
                 Component.translatable(on ? "gui.stationbroadcast.state.on" : "gui.stationbroadcast.state.off")
                         .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+    }
+
+    private static final class PageMultiLineEditBox extends MultiLineEditBox {
+        PageMultiLineEditBox(Font font, int x, int y, int width, int height,
+                             Component placeholder, Component title) {
+            super(font, x, y, width, height, placeholder, title);
+        }
+
+        // Vanilla MultiLineEditBox checks its text area before visible/active,
+        // so a hidden box still swallows clicks meant for other pages' widgets.
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (!this.visible || !this.active) {
+                return false;
+            }
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+
+        @Override
+        public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+            if (!this.visible || !this.active) {
+                return false;
+            }
+            return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        }
     }
 
     private static final class ValueSlider extends AbstractSliderButton {

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stationbroadcast:block/station_speaker"
+    },
+    "facing=east": {
+      "model": "stationbroadcast:block/station_speaker",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stationbroadcast:block/station_speaker",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stationbroadcast:block/station_speaker",
+      "y": 270
+    }
+  }
+}

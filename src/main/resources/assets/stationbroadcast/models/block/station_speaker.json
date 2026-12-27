@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "stationbroadcast:block/station_speaker_front",
+    "side": "stationbroadcast:block/station_speaker_side",
+    "top": "stationbroadcast:block/station_speaker_top"
+  }
+}

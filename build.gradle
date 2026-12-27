@@ -1,0 +1,75 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.stationbroadcast'
+version = '1.0.0'
+
+base {
+    archivesName = 'stationbroadcast'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    // 本项目编译所需的 NeoForge / Minecraft 依赖已放在 libs/ 中，构建过程无需联网。
+    // 如后续扩展并添加远程依赖，默认优先走阿里云国内镜像。
+    maven { url = uri('https://maven.aliyun.com/repository/public') }
+}
+
+// NeoForge 在运行时通过 AccessTransformer 将若干游戏内部接口放宽为 public，
+// 但 libs/ 中未打补丁的游戏 jar 仍是原始访问级别，因此这里只用一组极小的编译期存根
+// 让 javac 通过；存根不会被打进 mod jar。
+sourceSets {
+    stubs {
+        java {
+            srcDirs = ['compile-stubs']
+        }
+        resources {
+            srcDirs = []
+        }
+    }
+}
+
+dependencies {
+    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+}
+
+tasks.named('compileStubsJava') {
+    classpath = fileTree(dir: 'libs', include: ['*.jar'])
+}
+
+tasks.named('compileJava') {
+    dependsOn tasks.named('compileStubsJava')
+    classpath = files(sourceSets.stubs.output, fileTree(dir: 'libs', include: ['*.jar']))
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+jar {
+    manifest {
+        attributes(
+            'Specification-Title': 'Station Broadcast',
+            'Specification-Vendor': 'stationbroadcast',
+            'Specification-Version': '1',
+            'Implementation-Title': 'stationbroadcast',
+            'Implementation-Version': project.version
+        )
+    }
+}
+
+tasks.register('copyToBuilt', Copy) {
+    dependsOn tasks.jar
+    from tasks.jar.archiveFile
+    into rootProject.file('../Built')
+}
+
+tasks.named('build') {
+    dependsOn tasks.named('copyToBuilt')
+}

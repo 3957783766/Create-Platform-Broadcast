@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "stationbroadcast"
+version = "1.0.0"
+displayName = "Station Broadcast"
+authors = "StationBroadcast"
+description = '''A placeable station speaker block. Right-click to edit broadcast text, radius, volume, speed, jingles and redstone trigger options. The server sends broadcasts to players in range and each Windows client speaks them with the local Chinese SAPI voice (Microsoft Huihui Desktop preferred), with synthesized ding-dong / du jingles.'''
+
+[[dependencies.stationbroadcast]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.stationbroadcast]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"

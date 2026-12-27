@@ -4,10 +4,11 @@ license = "MIT"
 
 [[mods]]
 modId = "stationbroadcast"
-version = "1.0.1"
-displayName = "Station Broadcast"
+version = "1.0.2"
+displayName = "Create: Platform Broadcast"
 authors = "StationBroadcast"
-description = '''A placeable station speaker block. Right-click to edit broadcast text, radius, volume, speed, jingles and redstone trigger options. The server sends broadcasts to players in range and each Windows client speaks them with the local Chinese SAPI voice (Microsoft Huihui Desktop preferred), with synthesized ding-dong / du jingles. Optionally compatible with Create Aeronautics / Sable moving sub-level contraptions.'''
+logoFile = "icon.png"
+description = '''Create: Platform Broadcast adds a placeable station speaker block. Right-click to edit broadcast text, radius, volume, speed, jingles and redstone trigger options. The server sends broadcasts to players in range and each Windows client speaks them with the local Chinese SAPI voice (Microsoft Huihui Desktop preferred), with synthesized ding-dong / du jingles. Optionally compatible with Create Aeronautics / Sable moving sub-level contraptions.'''
 
 [[dependencies.stationbroadcast]]
 modId = "neoforge"

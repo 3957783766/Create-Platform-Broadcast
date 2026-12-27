@@ -1,7 +1,7 @@
 {
-  "block.stationbroadcast.station_speaker": "Station Speaker",
-  "container.stationbroadcast.station_speaker": "Station Broadcast Console",
-  "gui.stationbroadcast.title": "Station Broadcast Console",
+  "block.stationbroadcast.station_speaker": "Platform Speaker",
+  "container.stationbroadcast.station_speaker": "Platform Broadcast Console",
+  "gui.stationbroadcast.title": "Platform Broadcast Console",
   "gui.stationbroadcast.text.placeholder": "Enter broadcast text, e.g. Attention please...",
   "gui.stationbroadcast.text.title": "Broadcast Text",
   "gui.stationbroadcast.hint": "Tip: use [s:2] for a 2-second pause (decimals allowed, e.g. [s:0.5])",
@@ -29,5 +29,5 @@
   "message.stationbroadcast.invalid_block": "Speaker not found.",
   "message.stationbroadcast.triggered": "Broadcast triggered for %s player(s) in range.",
   "message.stationbroadcast.cooldown": "Broadcast is on cooldown, please try again shortly.",
-  "message.stationbroadcast.chat_prefix": "[Station Broadcast] "
+  "message.stationbroadcast.chat_prefix": "[Platform Broadcast] "
 }

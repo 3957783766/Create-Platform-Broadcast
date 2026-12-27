@@ -3,10 +3,10 @@ plugins {
 }
 
 group = 'com.stationbroadcast'
-version = '1.0.1'
+version = '1.0.2'
 
 base {
-    archivesName = 'stationbroadcast'
+    archivesName = 'createplatformbroadcast'
 }
 
 java {
@@ -55,10 +55,10 @@ tasks.withType(JavaCompile).configureEach {
 jar {
     manifest {
         attributes(
-            'Specification-Title': 'Station Broadcast',
-            'Specification-Vendor': 'stationbroadcast',
+            'Specification-Title': 'Create: Platform Broadcast',
+            'Specification-Vendor': 'createplatformbroadcast',
             'Specification-Version': '1',
-            'Implementation-Title': 'stationbroadcast',
+            'Implementation-Title': 'createplatformbroadcast',
             'Implementation-Version': project.version
         )
     }
@@ -72,6 +72,7 @@ tasks.register('copyToBuilt', Copy) {
         def current = tasks.jar.archiveFileName.get()
         fileTree(destinationDir) {
             include 'stationbroadcast-*.jar'
+            include 'createplatformbroadcast-*.jar'
             exclude current
         }.files.each { it.delete() }
     }

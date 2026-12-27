@@ -10,7 +10,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 public class StationSpeakerMenu extends AbstractContainerMenu {
     private final BlockPos pos;
@@ -34,10 +33,11 @@ public class StationSpeakerMenu extends AbstractContainerMenu {
             return false;
         }
         Level level = player.level();
-        if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof StationSpeakerBlockEntity)) {
+        if (!level.isClientSide()
+                && (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof StationSpeakerBlockEntity))) {
             return false;
         }
-        return player.distanceToSqr(Vec3.atCenterOf(pos))
+        return player.distanceToSqr(BroadcastManager.speakerWorldPosition(level, pos))
                 <= BroadcastManager.MAX_USE_DISTANCE * BroadcastManager.MAX_USE_DISTANCE;
     }
 

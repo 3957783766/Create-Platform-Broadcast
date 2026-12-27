@@ -4,10 +4,10 @@ license = "MIT"
 
 [[mods]]
 modId = "stationbroadcast"
-version = "1.0.0"
+version = "1.0.1"
 displayName = "Station Broadcast"
 authors = "StationBroadcast"
-description = '''A placeable station speaker block. Right-click to edit broadcast text, radius, volume, speed, jingles and redstone trigger options. The server sends broadcasts to players in range and each Windows client speaks them with the local Chinese SAPI voice (Microsoft Huihui Desktop preferred), with synthesized ding-dong / du jingles.'''
+description = '''A placeable station speaker block. Right-click to edit broadcast text, radius, volume, speed, jingles and redstone trigger options. The server sends broadcasts to players in range and each Windows client speaks them with the local Chinese SAPI voice (Microsoft Huihui Desktop preferred), with synthesized ding-dong / du jingles. Optionally compatible with Create Aeronautics / Sable moving sub-level contraptions.'''
 
 [[dependencies.stationbroadcast]]
 modId = "neoforge"
@@ -21,4 +21,18 @@ modId = "minecraft"
 type = "required"
 versionRange = "[1.21.1,1.21.2)"
 ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.stationbroadcast]]
+modId = "sable"
+type = "optional"
+versionRange = "[2.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.stationbroadcast]]
+modId = "aeronautics"
+type = "optional"
+versionRange = "[1.0.0,)"
+ordering = "AFTER"
 side = "BOTH"

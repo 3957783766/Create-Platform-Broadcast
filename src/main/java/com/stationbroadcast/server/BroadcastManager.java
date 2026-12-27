@@ -2,6 +2,7 @@ package com.stationbroadcast.server;
 
 import com.stationbroadcast.StationBroadcastMod;
 import com.stationbroadcast.block.StationSpeakerBlockEntity;
+import com.stationbroadcast.compat.SableCompat;
 import com.stationbroadcast.config.SpeakerConfig;
 import com.stationbroadcast.network.BroadcastS2CPayload;
 import com.stationbroadcast.network.SyncSpeakerConfigS2CPayload;
@@ -11,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -27,6 +29,15 @@ public final class BroadcastManager {
     private BroadcastManager() {
     }
 
+    /**
+     * Speaker block position in real world coordinates. For a speaker mounted on
+     * a Sable sub-level (e.g. a Create Aeronautics airship) the block position is
+     * in plot space, so it is projected through the sub-level pose first.
+     */
+    public static Vec3 speakerWorldPosition(Level level, BlockPos pos) {
+        return SableCompat.projectToWorld(level, Vec3.atCenterOf(pos));
+    }
+
     public static void handleSave(ServerPlayer player, BlockPos pos, SpeakerConfig requested) {
         StationSpeakerBlockEntity speaker = getAccessibleSpeaker(player, pos);
         if (speaker == null) {
@@ -39,7 +50,7 @@ public final class BroadcastManager {
             return;
         }
         speaker.setConfig(sanitized);
-        Vec3 center = Vec3.atCenterOf(pos);
+        Vec3 center = speakerWorldPosition(player.serverLevel(), pos);
         for (ServerPlayer other : player.serverLevel().players()) {
             if (other != player && other.distanceToSqr(center) > MAX_USE_DISTANCE * MAX_USE_DISTANCE) {
                 continue;
@@ -88,7 +99,7 @@ public final class BroadcastManager {
                     Component.translatable("message.stationbroadcast.invalid_block").withStyle(ChatFormatting.RED), false);
             return null;
         }
-        double distanceSq = player.distanceToSqr(Vec3.atCenterOf(pos));
+        double distanceSq = player.distanceToSqr(speakerWorldPosition(level, pos));
         if (distanceSq > MAX_USE_DISTANCE * MAX_USE_DISTANCE) {
             player.displayClientMessage(
                     Component.translatable("message.stationbroadcast.too_far").withStyle(ChatFormatting.RED), false);
@@ -121,7 +132,7 @@ public final class BroadcastManager {
         }
         BroadcastS2CPayload payload = new BroadcastS2CPayload(
                 config.text(), config.volume(), config.speed(), config.playStart(), config.playEnd());
-        Vec3 center = Vec3.atCenterOf(pos);
+        Vec3 center = speakerWorldPosition(level, pos);
         double radiusSq = (double) config.radius() * (double) config.radius();
         int recipients = 0;
         for (ServerPlayer player : level.players()) {

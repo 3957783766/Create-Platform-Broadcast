@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.stationbroadcast'
-version = '1.0.0'
+version = '1.0.1'
 
 base {
     archivesName = 'stationbroadcast'
@@ -68,6 +68,13 @@ tasks.register('copyToBuilt', Copy) {
     dependsOn tasks.jar
     from tasks.jar.archiveFile
     into rootProject.file('../Built')
+    doLast {
+        def current = tasks.jar.archiveFileName.get()
+        fileTree(destinationDir) {
+            include 'stationbroadcast-*.jar'
+            exclude current
+        }.files.each { it.delete() }
+    }
 }
 
 tasks.named('build') {

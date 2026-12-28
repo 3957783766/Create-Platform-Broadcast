@@ -40,6 +40,7 @@ public record AutoSettings(
     public static final int MIN_STOP_LEAD_SECONDS = 0;
     public static final int MAX_STOP_LEAD_SECONDS = 600;
     public static final int MAX_REPEAT_INTERVAL_SECONDS = 300;
+    private static final int[] RADIUS_OPTIONS = {16, 32, 64, 128};
 
     public static final AutoSettings DEFAULT = new AutoSettings(
             false,
@@ -73,9 +74,35 @@ public record AutoSettings(
         lineFilter = sanitizeLine(lineFilter, MAX_FILTER_LENGTH);
         trainFilter = sanitizeLine(trainFilter, MAX_FILTER_LENGTH);
         platformFilter = sanitizeLine(platformFilter, MAX_FILTER_LENGTH);
-        radius = SpeakerConfig.snapRadius(radius);
-        volume = SpeakerConfig.clampVolume(volume);
-        speed = SpeakerConfig.clampSpeed(speed);
+        radius = snapRadius(radius);
+        volume = clampVolume(volume);
+        speed = clampSpeed(speed);
+    }
+
+    private static int snapRadius(int radius) {
+        int best = RADIUS_OPTIONS[0];
+        int bestDiff = Math.abs(radius - best);
+        for (int i = 1; i < RADIUS_OPTIONS.length; i++) {
+            int option = RADIUS_OPTIONS[i];
+            int diff = Math.abs(radius - option);
+            if (diff < bestDiff || (diff == bestDiff && option > best)) {
+                best = option;
+                bestDiff = diff;
+            }
+        }
+        return best;
+    }
+
+    private static int clampVolume(int volume) {
+        return Math.max(0, Math.min(100, volume));
+    }
+
+    private static double clampSpeed(double speed) {
+        if (!Double.isFinite(speed)) {
+            return 1.0;
+        }
+        double clamped = Math.max(0.5, Math.min(2.0, speed));
+        return Math.round(clamped * 100.0) / 100.0;
     }
 
     public static String sanitizeLine(String raw, int maxLength) {

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "stationbroadcast:station_speaker"
+    "stationbroadcast:station_speaker",
+    "stationbroadcast:broadcast_server"
   ]
 }

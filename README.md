@@ -1,11 +1,14 @@
-# Create: Platform Broadcast（车站广播）v1.0.4.2
+# Create: Platform Broadcast（车站广播）v1.0.5
 
 Minecraft 1.21.1 / NeoForge 21.1.x 模组，发布名称：**Create: Platform Broadcast**，内部模组 ID：`stationbroadcast`（保持不变以兼容 v1.0.0 / v1.0.1 / v1.0.2 旧存档中的方块）。
 
 放置“车站广播喇叭”方块后，右键打开广播终端：可编辑多行中文广播文本、停顿标签、广播半径、音量、语速、提示音开关与红石触发开关。保存后配置写入方块实体 NBT；手动点击“试听/播报”或红石信号上升沿触发时，服务端计算半径内在线玩家并通过自定义网络包下发广播内容，各客户端播放提示音并调用 **Windows 本地中文语音（SAPI / System.Speech，优先 Microsoft Huihui Desktop）** 朗读。不联网、不下载任何语音模型，不使用 Hugging Face / Piper。
 
+v1.0.5 新增“广播服务器”方块：可将多个喇叭绑定到命名分组，通过服务器界面远程向指定分组播报、触发各喇叭已保存的手动播报，并配置最多 8 个每日定时播报时段。
+
 ## 版本亮点
 
+- **v1.0.5**：新增 **广播服务器** 方块（`stationbroadcast:broadcast_server`），支持绑定多个喇叭并按下命名分组管理（最多 128 个绑定），支持绑定模式右键绑定/潜行右键解绑、扫描绑定 24 格内已加载喇叭、指定/移除/清空绑定；提供 **远程播报**（对目标分组内所有已加载喇叭播放统一文本，各喇叭沿用自身音量/语速/提示音/半径）与 **定时播报**（8 个每日时段，5 分钟步进，按游戏内时间到点自动播报，空白或未启用时段跳过，触发记录持久化）；网络协议升级为版本 3。
 - **v1.0.1**：新增对 **Create Aeronautics（机械动力：航空学）/ Sable** 移动子世界（飞艇、飞机等载具结构）的可选兼容。
 - **v1.0.2**：启用新名称 **Create: Platform Broadcast** 与模组图标，内部 mod id 保持 `stationbroadcast`。
 - **v1.0.4.2**：修复“自动”页顶部控件点不动的问题。原版 `MultiLineEditBox` 的 `mouseClicked` 先判断文本框区域、后判断 `visible/active`，导致手动页隐藏后不可见的文本框仍会吞掉自动页第一、二行（自动播报开关、绑定车站、提前开始/停止秒数滑块）的鼠标点击；现改用手动页专用的 `PageMultiLineEditBox` 子类，在隐藏或禁用时直接返回不处理鼠标事件。其余功能与 v1.0.4.1 相同。
@@ -33,7 +36,7 @@ StationBroadcastMod\
 │     └─ resources\            资源、语言文件、模型、材质、配方、战利品表、icon.png、mods.toml
 ├─ Assets\                     图标源文件（create-platform-broadcast-icon-v1*.png 等）
 └─ Built\
-   └─ createplatformbroadcast-1.0.4.2.jar   编译产物（可直接放入 mods）
+   └─ createplatformbroadcast-1.0.5.jar   编译产物（可直接放入 mods）
 ```
 
 ## 环境要求
@@ -57,13 +60,13 @@ gradlew.bat build
 
 Git Bash 下可使用 `./gradlew build`。
 
-构建成功后会自动把 jar 复制到 `..\Built\createplatformbroadcast-1.0.4.2.jar`（并清理 `Built` 中旧版本的 `stationbroadcast-*.jar` / `createplatformbroadcast-*.jar`），同时保留 `Source\build\libs\createplatformbroadcast-1.0.4.2.jar`。
+构建成功后会自动把 jar 复制到 `..\Built\createplatformbroadcast-1.0.5.jar`（并清理 `Built` 中旧版本的 `stationbroadcast-*.jar` / `createplatformbroadcast-*.jar`），同时保留 `Source\build\libs\createplatformbroadcast-1.0.5.jar`。
 
 ## 安装到服务端与客户端
 
-1. 服务端：把 `C:\Users\Administrator\Desktop\StationBroadcastMod\Built\createplatformbroadcast-1.0.4.2.jar` 复制到服务端游戏目录的 `mods\` 文件夹（如之前装有 `stationbroadcast-1.0.1.jar`、`createplatformbroadcast-1.0.2.jar`、`createplatformbroadcast-1.0.4.jar` 或 `createplatformbroadcast-1.0.4.1.jar`，请先移除旧 jar）。
+1. 服务端：把 `C:\Users\Administrator\Desktop\StationBroadcastMod\Built\createplatformbroadcast-1.0.5.jar` 复制到服务端游戏目录的 `mods\` 文件夹（如之前装有 `stationbroadcast-1.0.1.jar`、`createplatformbroadcast-1.0.2.jar`、`createplatformbroadcast-1.0.4.jar`、`createplatformbroadcast-1.0.4.1.jar` 或 `createplatformbroadcast-1.0.4.2.jar`，请先移除旧 jar）。
 2. 客户端：把**同一个** jar 复制到客户端启动器中该 NeoForge 1.21.1 实例的 `mods\` 文件夹（启动器通常为 `%APPDATA%\.minecraft\versions\<版本名>\mods`，第三方启动器为其对应版本目录下的 `mods`）。
-3. 服务端与客户端都需要安装 NeoForge 21.1.x 与 Java 21。若安装 Create Railways Navigator 自动播报，服务端和客户端都应安装 CRN 及其前置；本模组 1.0.4 系列的网络协议版本为 2，联机时服务端与客户端都必须使用 1.0.4 系列（1.0.4、1.0.4.1 与 1.0.4.2 协议互通，但 1.0.4 客户端有创造物品栏崩溃问题、1.0.4.1 自动页有控件点击问题，建议统一使用 1.0.4.2；旧版 1.0.2 及更早版本无法互通）。
+3. 服务端与客户端都需要安装 NeoForge 21.1.x 与 Java 21。若安装 Create Railways Navigator 自动播报，服务端和客户端都应安装 CRN 及其前置；本模组 1.0.5 的网络协议版本为 3，联机时服务端与客户端都必须使用 1.0.5（旧版 1.0.4 系列协议为 2，无法与 1.0.5 互通）。
 4. 启动服务端与客户端进入同一世界/服务器。单人游戏同样内置服务端逻辑，可直接测试。
 
 ## 使用方法
@@ -116,6 +119,19 @@ Git Bash 下可使用 `./gradlew build`。
   - 服务端每 20 tick（1 秒）查询一次绑定车站的后续车次（CRN BoardQuery：从当前时间起，范围至少 20 秒且覆盖提前秒数 + 60 秒，最多 64 条，包含已取消车次）；实际发车时间优先采用实时时间，计划时间用于计算晚点分钟数（相差不足 30 秒按正点，之后四舍五入到分钟）。
   - 自动播报独立于手动冷却，立即向自动半径内在线玩家发送，不要求玩家点击或红石触发；方块所在区块需加载才会检查与播报。
 
+### 广播服务器与定时播报（v1.0.5 起新增）
+
+1. 获取方块：创造模式独立标签页 **“平台广播”** 中有“广播服务器”；也可用 `/give @s stationbroadcast:broadcast_server`，或按配方合成：铁锭/红石/钻石按“铁 红 铁 / 红 钻 红 / 铁 红 铁”摆放。
+2. 放置后右键打开“广播服务器”界面，顶部有 **喇叭与分组 / 远程播报 / 定时播报** 三个分页；右键操作距离为 64 格，默认允许非 OP 操作（可在界面中关闭，关闭后需要 OP 权限等级 2）。
+3. **喇叭与分组** 页：
+   - 在“分组名称”中填写分组名（1-24 字，默认“默认”），可绑定最多 128 个喇叭；分组不用预先创建，绑定多个分组后自动形成分组列表，分组匹配不区分大小写。
+   - **绑定模式**：点击“绑定模式”后关闭界面，右键点击喇叭即可把它绑定到当前分组；潜行+右键喇叭可解绑。绑定模式 10 分钟内有效，若广播服务器被破坏或找不到会提示并取消。
+   - **扫描并绑定**：一键绑定广播服务器 24 格范围内已加载的喇叭到当前分组（跳过已绑定的喇叭）。“清空全部绑定”可移除所有绑定。
+   - 已绑定列表支持“上一个 / 下一个”选择、“所选喇叭设为当前分组”、“解绑所选喇叭”。
+   - **远程播报** 页：输入远程播报内容（最长 512 字符），用“目标分组”按钮在“全部”和各分组之间循环选择；点击“远程播报本条文本”后，目标分组内所有已加载的绑定喇叭各自沿用自身的音量、语速、提示音和半径播放该文本；点击“触发所绑定喇叭原配置”则让目标分组内每个喇叭播放其自身已保存的手动播报内容。修改后需先点击底部“保存”。
+   - **定时播报** 页：共 8 个每日时段，可设置每日时间（00:00–23:55，5 分钟步进）、启用开关、目标分组（“全部”或指定分组）和播报内容（最长 256 字符），也可清空本时段；空白或未启用的时段自动跳过。时间按游戏内时间计算（`dayTime=0` 对应 06:00，每 1000 tick 为 1 小时），服务端每秒检查一次，到点窗口内触发一次并持久化触发记录，避免重载/重启后重复播报。修改后点击底部“保存”生效。
+   - 广播服务器配置与定时触发记录保存在方块实体 NBT 的 `ServerConfig` 与 `ServerState` 中；破坏方块会正常掉落自身。
+
 ## 与 Create Aeronautics / Sable 的兼容
 
 - 本模组对 Sable 是**可选依赖**（`neoforge.mods.toml` 中声明为 optional，排序 AFTER），未安装 Sable / Create Aeronautics 时行为不受影响。
@@ -135,6 +151,7 @@ Git Bash 下可使用 `./gradlew build`。
 
 ## 版本更新
 
+- **v1.0.5**：新增“广播服务器”方块（`stationbroadcast:broadcast_server`，配方为铁锭/红石/钻石：`铁 红 铁 / 红 钻 红 / 铁 红 铁`），支持最多 128 个喇叭绑定与命名分组（默认分组“默认”，大小写不敏感）、绑定模式（关闭界面后右键喇叭绑定/潜行右键解绑，10 分钟有效）、扫描并绑定 24 格内已加载喇叭、选择/改组/解绑/清空；新增“远程播报”页（按目标分组或全部，通过所有已加载的绑定喇叭播放统一文本，或触发各喇叭原配置，各喇叭使用自身音量/语速/提示音/半径）与“定时播报”页（8 个每日时段，5 分钟步进，按游戏内时间到点播报，触发记录持久化）；网络协议升级为版本 3。修复新版本静态初始化顺序导致的 `SpeakerConfig.DEFAULT.auto` 为空问题（放置/同步默认喇叭时写入 NBT 触发 `NullPointerException`）。
 - **v1.0.4.2**：修复“自动”页顶部控件点击无响应（手动页隐藏的 `MultiLineEditBox` 仍拦截鼠标事件）；其余功能与 1.0.4.1 相同，建议所有 1.0.4 系列用户升级。
 - **v1.0.4.1**：修复 v1.0.4 客户端打开创造模式物品栏时的 `IncompatibleClassChangeError` 崩溃（`CreativeModeTab.Output` 存根改为接口，字节码使用 `invokeinterface`）；其余功能与 1.0.4 相同。
 - **v1.0.4**：新增独立创造模式标签页“平台广播”；新增广播终端“自动 / 模板 / 过滤”分页与 Create Railways Navigator 自动播报（开始检票、停止检票、取消、到达），支持自定义模板与占位符、线路/车次/站台过滤、晚点播报、提前开始/停止秒数、重复间隔、自动半径/音量/语速，自动播报状态持久化到方块实体 NBT；网络协议升级为版本 2。（存在上述创造物品栏崩溃问题，已被 v1.0.4.1 取代；1.0.4.1 的自动页点击问题由 v1.0.4.2 修复）
@@ -160,21 +177,22 @@ Git Bash 下可使用 `./gradlew build`。
 
 ## 网络与数据
 
-- 配置保存在方块实体 NBT：手动配置键为 `Text`、`Radius`、`Volume`、`Speed`、`PlayStart`、`PlayEnd`、`RedstoneEnabled`、`AllowNonOp`；自动配置保存在 `Auto` 复合标签中；各车次的播报状态保存在 `AutoState` 列表中（最多保留 512 条，超过 600 秒未见自动清理）。重新加载世界/区块后保留；破坏方块会正常掉落自身。
-- 网络负载（NeoForge Payload）：`broadcast`、`sync_config`（S2C，包含配置、车站列表与 CRN 可用状态）、`save_config`、`trigger`（C2S），注册于 `ModNetwork`，协议版本常量 `PROTOCOL_VERSION = "2"`。
-- 广播文本最长 512 字符，服务端与客户端均做清洗；停顿单次上限 30 秒、总停顿上限 120 秒。自动模板最长 256 字符，过滤文本最长 128 字符，绑定车站最长 256 字符；同步的车站列表最多 256 个。
+- 配置保存在方块实体 NBT：手动配置键为 `Text`、`Radius`、`Volume`、`Speed`、`PlayStart`、`PlayEnd`、`RedstoneEnabled`、`AllowNonOp`；自动配置保存在 `Auto` 复合标签中；各车次的播报状态保存在 `AutoState` 列表中（最多保留 512 条，超过 600 秒未见自动清理）。广播服务器配置保存在 `ServerConfig` 中（`Speakers` 绑定列表、`BindGroup`、`RemoteText`、`RemoteGroup`、`Schedules` 8 个每日时段、`AllowNonOp`），定时触发记录保存在 `ServerState` 的 `LastDays` 中。重新加载世界/区块后保留；破坏方块会正常掉落自身。
+- 网络负载（NeoForge Payload）：`broadcast`、`sync_config`（S2C，包含普通喇叭配置、车站列表与 CRN 可用状态）、`save_config`、`trigger`（C2S）、`sync_server_config`（S2C，广播服务器配置与绑定模式状态）、`save_server_config`、`server_action`（C2S，绑定模式开关/扫描绑定/远程播报/触发原配置），注册于 `ModNetwork`，协议版本常量 `PROTOCOL_VERSION = "3"`。
+- 广播文本最长 512 字符（远程播报文本同为 512 字符），服务端与客户端均做清洗；停顿单次上限 30 秒、总停顿上限 120 秒。自动模板最长 256 字符，过滤文本最长 128 字符，绑定车站最长 256 字符；同步的车站列表最多 256 个。定时播报文本最长 256 字符，分组名称最长 24 字符，广播服务器最多绑定 128 个喇叭。
 
 ## 测试记录（本机完成）
 
-- `gradlew.bat build --offline` 构建成功；`Built` 中仅保留 `createplatformbroadcast-1.0.4.2.jar`（253,689 字节，SHA-256 `f7dfbdfedd7a734df92ca0026c0f987efe87b0474b446685b15cf8dbe1a2c6f0`），jar 内含 `icon.png`、`ModCreativeTabs`、自动播报与 CRN 兼容类，`mods.toml` 版本为 `1.0.4.2`，未打包任何编译桩类（`mrjulsen`、`CreativeModeTab` 等均不存在于 jar）。
-- 1.0.4.2 自动页点击修复验证：反编译 `libs/client-1.21.1-20240808.144430-srg.jar` 中 `MultiLineEditBox.mouseClicked`，确认其先执行 `withinContentAreaPoint` 再调用父类，不检查 `visible/active`；手动页文本框矩形（x=left+20..left+400, y=top+50..top+104）覆盖自动页第一、二行控件（自动开关/绑定车站/两个提前秒数滑块），因此隐藏后仍吞点击。新增 `StationSpeakerScreen$PageMultiLineEditBox`，字节码已确认 `mouseClicked` 与 `mouseDragged` 在 `!visible || !active` 时直接返回 `false`；其他输入控件（`EditBox`、`ValueSlider`）未重写 `mouseClicked`，走 `AbstractWidget` 的 `active && visible` 检查，不受影响。
-- 1.0.4.1 创造物品栏崩溃修复验证：对照 `libs/neoforge-21.1.268-client.jar` 中 `CreativeModeTab$Output` 的接口定义，确认 `ModCreativeTabs` 编译后对 `Output.accept(ItemLike)` 使用 `invokeinterface`（1.0.4 因存根为类而错误使用 `invokevirtual`，在客户端构建创造标签页内容时触发 `IncompatibleClassChangeError`）；1.0.4.1 已修正并保留至 1.0.4.2。
-- 自动化单元测试共 272 项断言全部通过：
-  - 自动播报测试（`AutoTest`）181 项：占位符渲染与回退、时间格式（06:00/07:00/12:00/00:00）、晚点计算与追加规则、过滤分隔符/大小写/仅分隔符、模板与过滤清洗/截断、开始/停止/重复/取消/到达窗口边界、状态持久化 NBT、状态清理与 512 条上限、默认配置与范围钳制等。
+- `gradlew.bat build --offline` 构建成功；`Built` 中仅保留 `createplatformbroadcast-1.0.5.jar`（324,089 字节，SHA-256 `8c68b36d91d6ba332dd57a32a6f3e33fdb12eb603a0c74c5baed22aebadd7854`），jar 内包含 `icon.png`、`ModCreativeTabs`、广播服务器方块/方块实体/界面/网络包与自动播报、CRN 兼容类，`mods.toml` 版本为 `1.0.5`，未打包任何编译桩类（`mrjulsen`、`CreativeModeTab` 等均不存在于 jar）。
+- 自动化单元测试共 459 项断言全部通过：
+  - 初始化顺序回归测试（`InitOrderTest`）20 项：在全新 JVM 中先触碰 `BroadcastSchedule` / `BroadcastServerConfig`，再验证 `AutoSettings` 数值校验、`SpeakerConfig.DEFAULT.auto()`、NBT 写入与读取、网络编解码往返均非空且保持默认值（用于防止 v1.0.5 测试版出现的静态初始化循环空指针再次发生）。
+  - 自动播报测试（`AutoTest`）181 项：占位符渲染与回退、时间格式、晚点计算与追加规则、过滤分隔符/大小写/仅分隔符、模板与过滤清洗/截断、开始/停止/重复/取消/到达窗口边界、状态持久化 NBT、状态清理与 512 条上限、默认配置与范围钳制等。
   - 核心测试（`TestMain`）91 项：广播脚本停顿解析、配置默认值/半径/音量/语速钳制/文本清洗/NBT 读写、提示音波形时长与格式、TTS 语速映射等。
-- 1.0.4.2 专用服务端启动测试（NeoForge 21.1.268 + Create 6.0.10 + Create Aeronautics bundled 1.3.3 + Sable 2.0.7 + Create Railways Navigator 0.10.2-beta + DragonLib 3.1.1）：模组列表显示 `Create: Platform Broadcast 1.0.4.2 (stationbroadcast)`，CRN 后端正常启动；通过服务端命令放置 `stationbroadcast:station_speaker` 并把 `Auto` 设为启用、绑定车站为 `Central`，`data get block` 确认 18 项自动配置全部写入并默认模板正确加载；服务器正常运行并自动 Tick 检查 CRN 无异常，正常停止退出码 0。未安装 CRN 的旧组合（1.0.2 测试记录）也验证过不安装 CRN 时可正常启动。
+  - 广播服务器测试（`ServerTest`）167 项：`BoundSpeaker` 默认值/清洗/NBT/非法条目、`BroadcastSchedule` 5 分钟吸附/文本上限/NBT、`BroadcastServerConfig` 默认值/去重/128 上限/分组查询（大小写不敏感）/NBT/旧数据兼容/`allowNonOp`、定时器时间换算/每日时间与 `dayTime` 换算/跨天触发序号/到期窗口/5 分钟吸附边界，以及配置/动作/同步负载的编解码与恶意/损坏数据校验。
+- 1.0.5 专用服务端启动测试（NeoForge 21.1.268 + Create 6.0.10 + Create Aeronautics bundled 1.3.3 + Sable 2.0.7 + Create Railways Navigator 0.10.2-beta + DragonLib 3.1.1）：模组列表显示 `Create: Platform Broadcast 1.0.5 (stationbroadcast)`，CRN 后端正常启动；放置默认 `stationbroadcast:station_speaker` 后 `data get block` 正常输出包含完整默认 `Auto` 的配置（验证空指针修复）；放置 `broadcast_server` 并写入绑定喇叭（分组 `站台A`）和每日 06:00 的 `Schedules` 后，`data get block` 确认 `ServerConfig`（`Speakers`、`BindGroup`、`RemoteText`、`RemoteGroup`、`Schedules`、`AllowNonOp`）完整保存，执行 `time set 24000` 后日志出现 `Scheduled broadcast #1 fired ... time=06:00 ... matched=1, activeSpeakers=1`，服务器正常停止退出码 0。未安装 CRN 的旧组合（1.0.2 测试记录）也验证过不安装 CRN 时可正常启动。
+- 历史版本验证记录：v1.0.4.2 自动页点击修复通过反编译 `MultiLineEditBox.mouseClicked` 与子类 `PageMultiLineEditBox` 字节码核对；v1.0.4.1 创造物品栏崩溃修复通过对照 `CreativeModeTab.Output` 接口定义与 `ModCreativeTabs` 字节码（`invokeinterface`）核对；两项修复均保留至 1.0.5。
 - 无 Sable / 无 CRN 兼容：CRN 调用隔离在嵌套类中，未安装时不加载；`ModList.get().isLoaded` 保护下不会出现类缺失。
-- 说明：受限于自动化环境，1.0.4.2 未在真实图形客户端内手动点击验证本次自动页修复（修复依据为用户反馈的截图、原版 `MultiLineEditBox` 字节码分析与自行编写子类的字节码核对）；也未在含真实 CRN 车次数据的世界中触发实际自动播报。创造物品栏崩溃已由崩溃报告+存根修正核对；客户端逻辑、TTS 与音频播放通过独立调用与单元测试验证，自动引擎通过 181 项单元测试验证，服务端集成与 CRN 加载通过专用服务端实测验证。建议进入游戏后打开广播终端“自动”页点击“绑定车站”确认可循环切换。
+- 说明：受限于自动化环境，1.0.5 的界面交互（绑定模式右键喇叭、扫描绑定、远程播报按钮、定时时段编辑）通过单元测试、专用服务端命令与用户本机客户端测试反馈验证，未在自动化图形客户端中逐项点击；建议进入游戏后打开广播服务器界面实际绑定喇叭并测试远程/定时播报。
 
 ## 常见问题
 
@@ -183,9 +201,13 @@ Git Bash 下可使用 `./gradlew build`。
 - 飞艇/载具上的喇叭无法打开或提示太远：确认服务端与客户端均安装了兼容版本的 Sable（Create Aeronautics 已内置）；若载具已被拆解或子世界未加载，方块实体不可用。另请确认玩家距离载具真实位置不超过 64 格。
 - 自动播报不触发：确认服务端与客户端都安装 CRN 及 DragonLib，且服务端 CRN 后端已启动（日志有 `[CRN Railway Backend] Train data backend started.`）；在“自动”页开启自动播报并绑定一个 CRN 已知车站，点击保存；确认方块所在区块已加载；确认列车在查询范围内且过滤条件未将其排除；取消车次只播取消、不播检票；`dep + 10 秒` 后不会再补报。若刚切换绑定车站，旧车次播报状态会被清空。
 - 自动页显示“未安装铁路导航”或车站列表为空：未安装/未加载 CRN，或 CRN 后端尚未激活/尚未有已知车站；确认 mods 中同时有 Create Railways Navigator 与其前置 DragonLib。安装后需要重新打开广播终端以刷新车站列表。
-- 联机时无法同步/进服后被踢：1.0.4 系列网络协议版本为 2，请确保服务端与所有客户端都使用 1.0.4 系列（推荐统一 `createplatformbroadcast-1.0.4.2.jar`），不要与 1.0.2 或更旧版本混用。
-- 自动页按钮/滑块点不动：v1.0.4.1 及更早版本存在隐藏文本框拦截自动页顶部鼠标点击的问题，v1.0.4.2 已修复；请确认 mods 中使用 `createplatformbroadcast-1.0.4.2.jar` 并移除旧版 1.0.4/1.0.4.1 jar。
-- 打开创造模式物品栏时游戏崩溃并提示本模组：这是 v1.0.4 的已知问题，v1.0.4.1 起已修复；请确认 mods 中使用 `createplatformbroadcast-1.0.4.2.jar` 并移除旧 jar。
+- 联机时无法同步/进服后被踢：1.0.5 网络协议版本为 3，请确保服务端与所有客户端都使用 1.0.5（推荐统一 `createplatformbroadcast-1.0.5.jar`），不要与 1.0.4 系列或更旧版本混用。
+- 广播服务器远程/定时播报没有声音：确认目标分组内有已绑定喇叭、喇叭所在区块已加载且未在冷却；远程播报与定时播报均沿用各喇叭自身的广播半径、音量、语速与提示音，范围内需有在线玩家。修改分组/文本/时段时间后请点击底部“保存”；若提示“已匹配到喇叭，但它们所在区块未加载或正在冷却”，请靠近或加载对应区块后重试。
+- 绑定模式下右键喇叭没有绑定：确认已先打开广播服务器界面并在“喇叭与分组”页开启“绑定模式”，关闭界面后 10 分钟内在 64 格范围内右键喇叭；潜行+右键可解绑。也可直接使用“扫描并绑定 24 格内喇叭”。
+- 定时播报不触发：确认对应时段的启用开关已开启且文本非空并已点击“保存”；时间按游戏内时间计算（`dayTime=0` 是 06:00，不是 00:00），可用 `/time set` 验证；广播服务器所在区块需加载。同一时段每天只触发一次，触发记录保存在方块实体中。
+- 打开广播服务器界面报错或没有权限：默认允许非 OP 操作，若管理员关闭了该开关则需要 OP 权限等级 2；请确认距离广播服务器不超过 64 格。
+- 自动页按钮/滑块点不动：v1.0.4.1 及更早版本存在隐藏文本框拦截自动页顶部鼠标点击的问题，v1.0.4.2 起已修复并保留至 1.0.5；请确认 mods 中使用 `createplatformbroadcast-1.0.5.jar` 并移除旧 jar。
+- 打开创造模式物品栏时游戏崩溃并提示本模组：这是 v1.0.4 的已知问题，v1.0.4.1 起已修复；请确认 mods 中使用 `createplatformbroadcast-1.0.5.jar` 并移除旧 jar。
 - 非 OP 无法保存/触发：请让 OP 在 GUI 中打开“允许非 OP 操作”。
 - 自定义 WAV 不生效：检查路径为运行目录下 `config\stationbroadcast\start.wav` / `end.wav`，且为可解码的 PCM WAV；损坏文件会自动回退。
 

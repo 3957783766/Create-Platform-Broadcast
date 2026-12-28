@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stationbroadcast:block/broadcast_server"
+    },
+    "facing=east": {
+      "model": "stationbroadcast:block/broadcast_server",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stationbroadcast:block/broadcast_server",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stationbroadcast:block/broadcast_server",
+      "y": 270
+    }
+  }
+}

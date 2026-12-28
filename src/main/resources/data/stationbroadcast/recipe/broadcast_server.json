@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "pattern": [
+    "IRI",
+    "RDR",
+    "IRI"
+  ],
+  "result": {
+    "id": "stationbroadcast:broadcast_server",
+    "count": 1
+  }
+}

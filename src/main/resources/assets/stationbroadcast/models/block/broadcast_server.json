@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "stationbroadcast:block/broadcast_server_front",
+    "side": "stationbroadcast:block/broadcast_server_side",
+    "top": "stationbroadcast:block/broadcast_server_top"
+  }
+}

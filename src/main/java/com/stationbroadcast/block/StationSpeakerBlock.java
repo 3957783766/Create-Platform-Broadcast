@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.stationbroadcast.compat.RailwayNavigatorCompat;
 import com.stationbroadcast.network.SyncSpeakerConfigS2CPayload;
 import com.stationbroadcast.registry.ModBlockEntities;
+import com.stationbroadcast.server.ServerBindingManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -82,15 +83,19 @@ public class StationSpeakerBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
-                && level.getBlockEntity(pos) instanceof StationSpeakerBlockEntity speaker) {
-            OptionalInt opened = ((IPlayerExtension) serverPlayer).openMenu(speaker, pos);
-            if (opened.isPresent()) {
-                boolean railwayAvailable = RailwayNavigatorCompat.isActive();
-                PacketDistributor.sendToPlayer(serverPlayer,
-                        new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), false,
-                                railwayAvailable ? RailwayNavigatorCompat.knownStations() : java.util.List.of(),
-                                railwayAvailable));
+        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            if (ServerBindingManager.tryHandleSpeakerUse(serverPlayer, pos.immutable())) {
+                return InteractionResult.SUCCESS;
+            }
+            if (level.getBlockEntity(pos) instanceof StationSpeakerBlockEntity speaker) {
+                OptionalInt opened = ((IPlayerExtension) serverPlayer).openMenu(speaker, pos);
+                if (opened.isPresent()) {
+                    boolean railwayAvailable = RailwayNavigatorCompat.isActive();
+                    PacketDistributor.sendToPlayer(serverPlayer,
+                            new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), false,
+                                    railwayAvailable ? RailwayNavigatorCompat.knownStations() : java.util.List.of(),
+                                    railwayAvailable));
+                }
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

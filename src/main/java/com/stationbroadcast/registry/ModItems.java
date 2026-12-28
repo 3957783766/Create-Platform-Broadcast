@@ -11,6 +11,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> STATION_SPEAKER = ITEMS.registerSimpleBlockItem(
             "station_speaker", ModBlocks.STATION_SPEAKER);
 
+    public static final DeferredItem<BlockItem> BROADCAST_SERVER = ITEMS.registerSimpleBlockItem(
+            "broadcast_server", ModBlocks.BROADCAST_SERVER);
+
     private ModItems() {
     }
 }

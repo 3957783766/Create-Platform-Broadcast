@@ -16,7 +16,10 @@ public final class ModCreativeTabs {
             CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.stationbroadcast.main"))
                     .icon(() -> new ItemStack(ModItems.STATION_SPEAKER.get()))
-                    .displayItems((parameters, output) -> output.accept(ModItems.STATION_SPEAKER.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.STATION_SPEAKER.get());
+                        output.accept(ModItems.BROADCAST_SERVER.get());
+                    })
                     .build());
 
     private ModCreativeTabs() {

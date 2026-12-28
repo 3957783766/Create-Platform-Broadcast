@@ -1,6 +1,7 @@
 package com.stationbroadcast.registry;
 
 import com.stationbroadcast.StationBroadcastMod;
+import com.stationbroadcast.block.BroadcastServerBlock;
 import com.stationbroadcast.block.StationSpeakerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -16,6 +17,14 @@ public final class ModBlocks {
             () -> new StationSpeakerBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(3.5F)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops()));
+
+    public static final DeferredBlock<BroadcastServerBlock> BROADCAST_SERVER = BLOCKS.register(
+            "broadcast_server",
+            () -> new BroadcastServerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(4.0F)
                     .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops()));
 

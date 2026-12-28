@@ -15,5 +15,6 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.STATION_SPEAKER.get(), StationSpeakerScreen::new);
+        event.register(ModMenus.BROADCAST_SERVER.get(), BroadcastServerScreen::new);
     }
 }

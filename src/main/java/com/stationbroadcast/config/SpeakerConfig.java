@@ -152,6 +152,11 @@ public record SpeakerConfig(
                 newAuto == null ? AutoSettings.DEFAULT : newAuto);
     }
 
+    @Override
+    public AutoSettings auto() {
+        return auto == null ? AutoSettings.DEFAULT : auto;
+    }
+
     public void writeTo(CompoundTag tag) {
         tag.putString("Text", text);
         tag.putInt("Radius", radius);
@@ -161,7 +166,8 @@ public record SpeakerConfig(
         tag.putBoolean("PlayEnd", playEnd);
         tag.putBoolean("RedstoneEnabled", redstoneEnabled);
         tag.putBoolean("AllowNonOp", allowNonOp);
-        tag.put("Auto", auto.toNbt());
+        AutoSettings resolvedAuto = auto == null ? AutoSettings.DEFAULT : auto;
+        tag.put("Auto", resolvedAuto.toNbt());
     }
 
     public static SpeakerConfig fromNbt(CompoundTag tag) {
@@ -190,7 +196,7 @@ public record SpeakerConfig(
         buf.writeBoolean(config.playEnd);
         buf.writeBoolean(config.redstoneEnabled);
         buf.writeBoolean(config.allowNonOp);
-        AutoSettings a = config.auto;
+        AutoSettings a = config.auto == null ? AutoSettings.DEFAULT : config.auto;
         buf.writeBoolean(a.enabled());
         buf.writeUtf(a.boundStation(), AutoSettings.MAX_STATION_LENGTH);
         buf.writeUtf(a.startTemplate(), AutoSettings.MAX_TEMPLATE_LENGTH);

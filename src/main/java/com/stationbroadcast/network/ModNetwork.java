@@ -1,15 +1,17 @@
 package com.stationbroadcast.network;
 
 import com.stationbroadcast.client.ClientBroadcastPlayer;
+import com.stationbroadcast.client.ClientServerConfigStore;
 import com.stationbroadcast.client.ClientSpeakerConfigStore;
 import com.stationbroadcast.server.BroadcastManager;
+import com.stationbroadcast.server.BroadcastServerManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class ModNetwork {
-    public static final String PROTOCOL_VERSION = "2";
+    public static final String PROTOCOL_VERSION = "3";
 
     private ModNetwork() {
     }
@@ -43,6 +45,25 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         BroadcastManager.handleManualTrigger(player, payload.pos());
+                    }
+                }));
+
+        registrar.playToClient(SyncServerConfigS2CPayload.TYPE, SyncServerConfigS2CPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    ClientServerConfigStore.put(payload.pos(), payload.config(), payload.afterSave(), payload.bindingMode());
+                }));
+
+        registrar.playToServer(SaveServerConfigC2SPayload.TYPE, SaveServerConfigC2SPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        BroadcastServerManager.handleSave(player, payload.pos(), payload.config());
+                    }
+                }));
+
+        registrar.playToServer(ServerActionC2SPayload.TYPE, ServerActionC2SPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        BroadcastServerManager.handleAction(player, payload.pos(), payload.action());
                     }
                 }));
     }

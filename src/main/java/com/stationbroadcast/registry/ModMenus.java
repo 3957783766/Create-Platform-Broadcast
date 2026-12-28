@@ -1,6 +1,7 @@
 package com.stationbroadcast.registry;
 
 import com.stationbroadcast.StationBroadcastMod;
+import com.stationbroadcast.menu.BroadcastServerMenu;
 import com.stationbroadcast.menu.StationSpeakerMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -14,6 +15,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<StationSpeakerMenu>> STATION_SPEAKER =
             MENUS.register("station_speaker", () -> IMenuTypeExtension.create(StationSpeakerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<BroadcastServerMenu>> BROADCAST_SERVER =
+            MENUS.register("broadcast_server", () -> IMenuTypeExtension.create(BroadcastServerMenu::new));
 
     private ModMenus() {
     }

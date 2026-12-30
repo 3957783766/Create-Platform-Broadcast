@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "stationbroadcast:station_speaker",
-    "stationbroadcast:broadcast_server"
+    "stationbroadcast:broadcast_server",
+    "stationbroadcast:platform_display"
   ]
 }

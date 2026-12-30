@@ -1,17 +1,19 @@
 package com.stationbroadcast.network;
 
 import com.stationbroadcast.client.ClientBroadcastPlayer;
+import com.stationbroadcast.client.ClientDisplayConfigStore;
 import com.stationbroadcast.client.ClientServerConfigStore;
 import com.stationbroadcast.client.ClientSpeakerConfigStore;
 import com.stationbroadcast.server.BroadcastManager;
 import com.stationbroadcast.server.BroadcastServerManager;
+import com.stationbroadcast.server.PlatformDisplayManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class ModNetwork {
-    public static final String PROTOCOL_VERSION = "3";
+    public static final String PROTOCOL_VERSION = "4";
 
     private ModNetwork() {
     }
@@ -64,6 +66,21 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         BroadcastServerManager.handleAction(player, payload.pos(), payload.action());
+                    }
+                }));
+
+        registrar.playToClient(SyncDisplayConfigS2CPayload.TYPE, SyncDisplayConfigS2CPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    ClientDisplayConfigStore.put(payload.pos(), payload.config(), payload.afterSave(),
+                            payload.stations(), payload.railwayAvailable(), payload.nearbyServers(),
+                            payload.sourceState(), payload.resolvedStation(), payload.resolvedLineFilter(),
+                            payload.resolvedTrainFilter(), payload.resolvedPlatformFilter());
+                }));
+
+        registrar.playToServer(SaveDisplayConfigC2SPayload.TYPE, SaveDisplayConfigC2SPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        PlatformDisplayManager.handleSave(player, payload.pos(), payload.config());
                     }
                 }));
     }

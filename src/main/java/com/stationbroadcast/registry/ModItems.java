@@ -14,6 +14,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BROADCAST_SERVER = ITEMS.registerSimpleBlockItem(
             "broadcast_server", ModBlocks.BROADCAST_SERVER);
 
+    public static final DeferredItem<BlockItem> PLATFORM_DISPLAY = ITEMS.registerSimpleBlockItem(
+            "platform_display", ModBlocks.PLATFORM_DISPLAY);
+
     private ModItems() {
     }
 }

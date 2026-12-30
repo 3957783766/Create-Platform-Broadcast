@@ -47,7 +47,7 @@ public final class AutoBroadcastEngine {
             if (service == null || service.key().isEmpty()) {
                 continue;
             }
-            AutoBroadcastState.ServiceState record = state.getOrCreate(service.key(), nowTicks);
+            AutoBroadcastState.ServiceState record = state.getOrCreate(stateKey(service), nowTicks);
             if (record == null) {
                 continue;
             }
@@ -99,6 +99,20 @@ public final class AutoBroadcastEngine {
             }
         }
         return actions;
+    }
+
+    /**
+     * CRN rolls a looping train's departure forward by whole cycles while
+     * keeping its session id and entry index, so the service key alone would
+     * keep old announcement flags forever. The scheduled departure identifies
+     * one occurrence; realtime departure is only a fallback because delays
+     * must not create a new occurrence.
+     */
+    private static String stateKey(TrainService service) {
+        long occurrence = service.scheduledDepartureTicks() >= 0L
+                ? service.scheduledDepartureTicks()
+                : service.departureTicks();
+        return service.key() + "@" + occurrence;
     }
 
     private static boolean isWithinCancelWindow(TrainService service, long nowTicks) {

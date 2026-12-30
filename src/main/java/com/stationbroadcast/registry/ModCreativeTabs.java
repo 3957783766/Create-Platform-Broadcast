@@ -19,6 +19,7 @@ public final class ModCreativeTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.STATION_SPEAKER.get());
                         output.accept(ModItems.BROADCAST_SERVER.get());
+                        output.accept(ModItems.PLATFORM_DISPLAY.get());
                     })
                     .build());
 

@@ -15,7 +15,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import net.neoforged.fml.ModList;
+import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
 /**
@@ -28,7 +28,7 @@ public final class RailwayNavigatorCompat {
     public static final int MAX_SYNCED_STATIONS = 256;
     public static final int MAX_BOARD_ENTRIES = 64;
 
-    private static final boolean AVAILABLE = ModList.get().isLoaded(CRN_MOD_ID);
+    private static final boolean AVAILABLE = FabricLoader.getInstance().isModLoaded(CRN_MOD_ID);
     private static final Logger LOGGER = StationBroadcastMod.LOGGER;
     private static boolean failureLogged;
 

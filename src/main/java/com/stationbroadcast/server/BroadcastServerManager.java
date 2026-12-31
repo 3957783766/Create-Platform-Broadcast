@@ -28,8 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.slf4j.Logger;
 
 /**
@@ -327,11 +326,11 @@ public final class BroadcastServerManager {
             if (player.distanceToSqr(center) > radiusSq) {
                 continue;
             }
-            if (!((ICommonPacketListener) player.connection).hasChannel(BroadcastS2CPayload.TYPE)) {
+            if (!ServerPlayNetworking.canSend(player, BroadcastS2CPayload.TYPE)) {
                 continue;
             }
             try {
-                PacketDistributor.sendToPlayer(player, payload);
+                ServerPlayNetworking.send(player, payload);
                 alreadySent.add(player.getUUID());
             } catch (RuntimeException e) {
                 LOGGER.warn("Failed to send server broadcast to {}: {}",
@@ -382,12 +381,12 @@ public final class BroadcastServerManager {
         if (target == null || pos == null || server == null) {
             return;
         }
-        if (!((ICommonPacketListener) target.connection).hasChannel(SyncServerConfigS2CPayload.TYPE)) {
+        if (!ServerPlayNetworking.canSend(target, SyncServerConfigS2CPayload.TYPE)) {
             return;
         }
         boolean bindingMode = ServerBindingManager.isPending(target, pos);
         try {
-            PacketDistributor.sendToPlayer(target,
+            ServerPlayNetworking.send(target,
                     new SyncServerConfigS2CPayload(pos, server.getConfig(), afterSave, bindingMode));
         } catch (RuntimeException e) {
             LOGGER.warn("Failed to sync broadcast server config to {}: {}",

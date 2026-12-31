@@ -4,25 +4,38 @@ import com.stationbroadcast.StationBroadcastMod;
 import com.stationbroadcast.menu.BroadcastServerMenu;
 import com.stationbroadcast.menu.PlatformDisplayMenu;
 import com.stationbroadcast.menu.StationSpeakerMenu;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 
 public final class ModMenus {
-    public static final DeferredRegister<MenuType<?>> MENUS =
-            DeferredRegister.create(Registries.MENU, StationBroadcastMod.MOD_ID);
+    public static final ExtendedScreenHandlerType<StationSpeakerMenu, BlockPos> STATION_SPEAKER = Registry.register(
+            BuiltInRegistries.MENU,
+            ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, "station_speaker"),
+            new ExtendedScreenHandlerType<>(
+                    (containerId, inventory, pos) -> new StationSpeakerMenu(containerId, inventory, pos),
+                    BlockPos.STREAM_CODEC));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<StationSpeakerMenu>> STATION_SPEAKER =
-            MENUS.register("station_speaker", () -> IMenuTypeExtension.create(StationSpeakerMenu::new));
+    public static final ExtendedScreenHandlerType<BroadcastServerMenu, BlockPos> BROADCAST_SERVER = Registry.register(
+            BuiltInRegistries.MENU,
+            ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, "broadcast_server"),
+            new ExtendedScreenHandlerType<>(
+                    (containerId, inventory, pos) -> new BroadcastServerMenu(containerId, inventory, pos),
+                    BlockPos.STREAM_CODEC));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<BroadcastServerMenu>> BROADCAST_SERVER =
-            MENUS.register("broadcast_server", () -> IMenuTypeExtension.create(BroadcastServerMenu::new));
-
-    public static final DeferredHolder<MenuType<?>, MenuType<PlatformDisplayMenu>> PLATFORM_DISPLAY =
-            MENUS.register("platform_display", () -> IMenuTypeExtension.create(PlatformDisplayMenu::new));
+    public static final ExtendedScreenHandlerType<PlatformDisplayMenu, BlockPos> PLATFORM_DISPLAY = Registry.register(
+            BuiltInRegistries.MENU,
+            ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, "platform_display"),
+            new ExtendedScreenHandlerType<>(
+                    (containerId, inventory, pos) -> new PlatformDisplayMenu(containerId, inventory, pos),
+                    BlockPos.STREAM_CODEC));
 
     private ModMenus() {
+    }
+
+    public static void register() {
+        // Static initializers above perform the actual registration.
     }
 }

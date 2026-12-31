@@ -4,7 +4,6 @@ import com.stationbroadcast.block.BroadcastServerBlockEntity;
 import com.stationbroadcast.registry.ModMenus;
 import com.stationbroadcast.server.BroadcastManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -14,12 +13,8 @@ import net.minecraft.world.level.Level;
 public class BroadcastServerMenu extends AbstractContainerMenu {
     private final BlockPos pos;
 
-    public BroadcastServerMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf data) {
-        this(containerId, inventory, data.readBlockPos());
-    }
-
     public BroadcastServerMenu(int containerId, Inventory inventory, BlockPos pos) {
-        super(ModMenus.BROADCAST_SERVER.get(), containerId);
+        super(ModMenus.BROADCAST_SERVER, containerId);
         this.pos = pos;
     }
 

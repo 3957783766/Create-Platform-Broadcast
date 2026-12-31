@@ -6,6 +6,7 @@ import com.stationbroadcast.config.SpeakerConfig;
 import com.stationbroadcast.menu.StationSpeakerMenu;
 import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.server.BroadcastManager;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +15,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.MenuProvider;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -23,7 +24,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvider {
+public class StationSpeakerBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
     public static final int TRIGGER_COOLDOWN_TICKS = 10;
     public static final String AUTO_STATE_TAG = "AutoState";
 
@@ -36,7 +37,7 @@ public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvid
     private long lastAutoCheckGameTime = Long.MIN_VALUE;
 
     public StationSpeakerBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.STATION_SPEAKER.get(), pos, state);
+        super(ModBlockEntities.STATION_SPEAKER, pos, state);
     }
 
     public SpeakerConfig getConfig() {
@@ -130,6 +131,11 @@ public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvid
     @Override
     public Component getDisplayName() {
         return Component.translatable("container.stationbroadcast.station_speaker");
+    }
+
+    @Override
+    public BlockPos getScreenOpeningData(ServerPlayer player) {
+        return this.getBlockPos();
     }
 
     @Override

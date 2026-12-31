@@ -4,7 +4,6 @@ import com.stationbroadcast.block.StationSpeakerBlockEntity;
 import com.stationbroadcast.registry.ModMenus;
 import com.stationbroadcast.server.BroadcastManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -14,12 +13,8 @@ import net.minecraft.world.level.Level;
 public class StationSpeakerMenu extends AbstractContainerMenu {
     private final BlockPos pos;
 
-    public StationSpeakerMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf data) {
-        this(containerId, inventory, data.readBlockPos());
-    }
-
     public StationSpeakerMenu(int containerId, Inventory inventory, BlockPos pos) {
-        super(ModMenus.STATION_SPEAKER.get(), containerId);
+        super(ModMenus.STATION_SPEAKER, containerId);
         this.pos = pos;
     }
 

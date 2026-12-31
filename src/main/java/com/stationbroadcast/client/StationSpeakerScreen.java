@@ -25,7 +25,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class StationSpeakerScreen extends Screen implements MenuAccess<StationSpeakerMenu> {
     private static final int PANEL_WIDTH = 420;
@@ -531,7 +531,7 @@ public class StationSpeakerScreen extends Screen implements MenuAccess<StationSp
             setStatus(Component.translatable("message.stationbroadcast.empty_text"), STATUS_ERROR, 3000L);
             return;
         }
-        PacketDistributor.sendToServer(new SaveSpeakerConfigC2SPayload(this.pos, config));
+        ClientPlayNetworking.send(new SaveSpeakerConfigC2SPayload(this.pos, config));
         setStatus(Component.translatable("gui.stationbroadcast.status.saving"), STATUS_INFO, 3000L);
     }
 
@@ -541,8 +541,8 @@ public class StationSpeakerScreen extends Screen implements MenuAccess<StationSp
             setStatus(Component.translatable("message.stationbroadcast.empty_text"), STATUS_ERROR, 3000L);
             return;
         }
-        PacketDistributor.sendToServer(new SaveSpeakerConfigC2SPayload(this.pos, config));
-        PacketDistributor.sendToServer(new TriggerSpeakerC2SPayload(this.pos));
+        ClientPlayNetworking.send(new SaveSpeakerConfigC2SPayload(this.pos, config));
+        ClientPlayNetworking.send(new TriggerSpeakerC2SPayload(this.pos));
         setStatus(Component.translatable("gui.stationbroadcast.status.playing"), STATUS_INFO, 3000L);
     }
 

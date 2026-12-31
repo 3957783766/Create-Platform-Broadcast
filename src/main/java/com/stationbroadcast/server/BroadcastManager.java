@@ -17,8 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.slf4j.Logger;
 
 public final class BroadcastManager {
@@ -60,11 +59,11 @@ public final class BroadcastManager {
             if (other != player && other.distanceToSqr(center) > MAX_USE_DISTANCE * MAX_USE_DISTANCE) {
                 continue;
             }
-            if (!((ICommonPacketListener) other.connection).hasChannel(SyncSpeakerConfigS2CPayload.TYPE)) {
+            if (!ServerPlayNetworking.canSend(other, SyncSpeakerConfigS2CPayload.TYPE)) {
                 continue;
             }
             try {
-                PacketDistributor.sendToPlayer(other,
+                ServerPlayNetworking.send(other,
                         new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), other == player,
                                 stations, railwayAvailable));
             } catch (RuntimeException e) {
@@ -146,13 +145,13 @@ public final class BroadcastManager {
             if (player.distanceToSqr(center) > radiusSq) {
                 continue;
             }
-            if (!((ICommonPacketListener) player.connection).hasChannel(BroadcastS2CPayload.TYPE)) {
+            if (!ServerPlayNetworking.canSend(player, BroadcastS2CPayload.TYPE)) {
                 LOGGER.debug("Skipping {} at {}: client does not advertise the Station Broadcast channel",
                         player.getGameProfile().getName(), pos.toShortString());
                 continue;
             }
             try {
-                PacketDistributor.sendToPlayer(player, payload);
+                ServerPlayNetworking.send(player, payload);
                 recipients++;
             } catch (RuntimeException e) {
                 LOGGER.warn("Failed to send broadcast to {}: {}",
@@ -194,11 +193,11 @@ public final class BroadcastManager {
             if (player.distanceToSqr(center) > radiusSq) {
                 continue;
             }
-            if (!((ICommonPacketListener) player.connection).hasChannel(BroadcastS2CPayload.TYPE)) {
+            if (!ServerPlayNetworking.canSend(player, BroadcastS2CPayload.TYPE)) {
                 continue;
             }
             try {
-                PacketDistributor.sendToPlayer(player, payload);
+                ServerPlayNetworking.send(player, payload);
                 recipients++;
             } catch (RuntimeException e) {
                 LOGGER.warn("Failed to send auto broadcast to {}: {}",

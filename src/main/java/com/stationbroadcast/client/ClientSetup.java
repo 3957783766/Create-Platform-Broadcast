@@ -1,28 +1,44 @@
 package com.stationbroadcast.client;
 
-import com.stationbroadcast.StationBroadcastMod;
+import com.stationbroadcast.network.BroadcastS2CPayload;
+import com.stationbroadcast.network.SyncDisplayConfigS2CPayload;
+import com.stationbroadcast.network.SyncServerConfigS2CPayload;
+import com.stationbroadcast.network.SyncSpeakerConfigS2CPayload;
 import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.registry.ModMenus;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 
-@EventBusSubscriber(modid = StationBroadcastMod.MOD_ID, value = Dist.CLIENT)
-public final class ClientSetup {
+public final class ClientSetup implements ClientModInitializer {
     private ClientSetup() {
     }
 
-    @SubscribeEvent
-    public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenus.STATION_SPEAKER.get(), StationSpeakerScreen::new);
-        event.register(ModMenus.BROADCAST_SERVER.get(), BroadcastServerScreen::new);
-        event.register(ModMenus.PLATFORM_DISPLAY.get(), PlatformDisplayScreen::new);
-    }
+    @Override
+    public void onInitializeClient() {
+        MenuScreens.register(ModMenus.STATION_SPEAKER, StationSpeakerScreen::new);
+        MenuScreens.register(ModMenus.BROADCAST_SERVER, BroadcastServerScreen::new);
+        MenuScreens.register(ModMenus.PLATFORM_DISPLAY, PlatformDisplayScreen::new);
+        BlockEntityRenderers.register(ModBlockEntities.PLATFORM_DISPLAY, PlatformDisplayRenderer::new);
 
-    @SubscribeEvent
-    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(ModBlockEntities.PLATFORM_DISPLAY.get(), PlatformDisplayRenderer::new);
+        ClientPlayNetworking.registerGlobalReceiver(BroadcastS2CPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> ClientBroadcastPlayer.handle(payload)));
+
+        ClientPlayNetworking.registerGlobalReceiver(SyncSpeakerConfigS2CPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> ClientSpeakerConfigStore.put(
+                        payload.pos(), payload.config(), payload.afterSave(),
+                        payload.stations(), payload.railwayAvailable())));
+
+        ClientPlayNetworking.registerGlobalReceiver(SyncServerConfigS2CPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> ClientServerConfigStore.put(
+                        payload.pos(), payload.config(), payload.afterSave(), payload.bindingMode())));
+
+        ClientPlayNetworking.registerGlobalReceiver(SyncDisplayConfigS2CPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> ClientDisplayConfigStore.put(
+                        payload.pos(), payload.config(), payload.afterSave(),
+                        payload.stations(), payload.railwayAvailable(), payload.nearbyServers(),
+                        payload.sourceState(), payload.resolvedStation(), payload.resolvedLineFilter(),
+                        payload.resolvedTrainFilter(), payload.resolvedPlatformFilter())));
     }
 }

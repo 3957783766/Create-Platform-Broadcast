@@ -3,9 +3,11 @@ package com.stationbroadcast.block;
 import com.mojang.serialization.MapCodec;
 import com.stationbroadcast.display.PlatformDisplayConfig;
 import com.stationbroadcast.display.PlatformDisplayData;
+import com.stationbroadcast.display.PlatformDisplayLogic;
 import com.stationbroadcast.menu.PlatformDisplayMenu;
 import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.server.PlatformDisplayManager;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -15,7 +17,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.MenuProvider;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -24,7 +26,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class PlatformDisplayBlockEntity extends BlockEntity implements MenuProvider {
+public class PlatformDisplayBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
     public static final String CONFIG_TAG = "DisplayConfig";
     public static final String DATA_TAG = "DisplayData";
     public static final String HAS_CONFIG_TAG = "HasConfig";
@@ -45,7 +47,7 @@ public class PlatformDisplayBlockEntity extends BlockEntity implements MenuProvi
     private long lastRefreshGameTime = Long.MIN_VALUE;
 
     public PlatformDisplayBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.PLATFORM_DISPLAY.get(), pos, state);
+        super(ModBlockEntities.PLATFORM_DISPLAY, pos, state);
     }
 
     public PlatformDisplayConfig getConfig() {
@@ -135,6 +137,10 @@ public class PlatformDisplayBlockEntity extends BlockEntity implements MenuProvi
                 level.sendBlockUpdated(this.getBlockPos(), state, state, Block.UPDATE_ALL);
             }
         }
+        if (this.level != null && !this.level.isClientSide()) {
+            PlatformDisplayBlock.syncPowered(this.level, this.getBlockPos(),
+                    PlatformDisplayLogic.hasBoarding(this.data.rows()));
+        }
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, PlatformDisplayBlockEntity display) {
@@ -188,6 +194,11 @@ public class PlatformDisplayBlockEntity extends BlockEntity implements MenuProvi
     @Override
     public Component getDisplayName() {
         return Component.translatable("container.stationbroadcast.platform_display");
+    }
+
+    @Override
+    public BlockPos getScreenOpeningData(ServerPlayer player) {
+        return this.getBlockPos();
     }
 
     @Override

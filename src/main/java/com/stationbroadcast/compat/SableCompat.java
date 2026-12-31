@@ -3,7 +3,7 @@ package com.stationbroadcast.compat;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
+import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Optional bridge to Sable's sub-level API, used to translate a speaker's
@@ -14,7 +14,7 @@ import net.neoforged.fml.ModList;
  */
 public final class SableCompat {
     public static final String SABLE_MOD_ID = "sable";
-    private static final boolean AVAILABLE = ModList.get().isLoaded(SABLE_MOD_ID);
+    private static final boolean AVAILABLE = FabricLoader.getInstance().isModLoaded(SABLE_MOD_ID);
 
     private SableCompat() {
     }

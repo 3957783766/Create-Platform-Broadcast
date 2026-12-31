@@ -1,9 +1,9 @@
 plugins {
-    id 'java'
+    id 'fabric-loom' version '1.8.13'
 }
 
 group = 'com.stationbroadcast'
-version = '1.0.6-beta-1'
+version = '1.0.6-beta-2-fabric'
 
 base {
     archivesName = 'createplatformbroadcast'
@@ -15,36 +15,24 @@ java {
 }
 
 repositories {
-    // 本项目编译所需的 NeoForge / Minecraft 依赖已放在 libs/ 中，构建过程无需联网。
-    // 如后续扩展并添加远程依赖，默认优先走阿里云国内镜像。
-    maven { url = uri('https://maven.aliyun.com/repository/public') }
+    maven { url = 'https://maven.aliyun.com/repository/public' }
+    maven { url = 'https://maven.fabricmc.net/' }
 }
 
-// NeoForge 在运行时通过 AccessTransformer 将若干游戏内部接口放宽为 public，
-// 但 libs/ 中未打补丁的游戏 jar 仍是原始访问级别，因此这里只用一组极小的编译期存根
-// 让 javac 通过；存根不会被打进 mod jar。
 sourceSets {
-    stubs {
+    // compile-stubs 只用于编译期（CRN API 与 Sable API 的可选依赖桩），不会打进 mod jar。
+    main {
         java {
-            srcDirs = ['compile-stubs']
-        }
-        resources {
-            srcDirs = []
+            srcDirs = ['src/main/java', 'compile-stubs']
         }
     }
 }
 
 dependencies {
-    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
-}
-
-tasks.named('compileStubsJava') {
-    classpath = fileTree(dir: 'libs', include: ['*.jar'])
-}
-
-tasks.named('compileJava') {
-    dependsOn tasks.named('compileStubsJava')
-    classpath = files(sourceSets.stubs.output, fileTree(dir: 'libs', include: ['*.jar']))
+    minecraft "com.mojang:minecraft:1.21.1"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:0.16.14"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1"
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -52,32 +40,19 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
+tasks.named('jar', Jar) {
+    exclude 'de/mrjulsen/**'
+    exclude 'dev/ryanhcode/**'
+}
+
 jar {
     manifest {
         attributes(
-            'Specification-Title': 'Create: Platform Broadcast',
+            'Specification-Title': 'Create: Platform Broadcast (Fabric)',
             'Specification-Vendor': 'createplatformbroadcast',
             'Specification-Version': '1',
             'Implementation-Title': 'createplatformbroadcast',
             'Implementation-Version': project.version
         )
     }
-}
-
-tasks.register('copyToBuilt', Copy) {
-    dependsOn tasks.jar
-    from tasks.jar.archiveFile
-    into rootProject.file('../Built')
-    doLast {
-        def current = tasks.jar.archiveFileName.get()
-        fileTree(destinationDir) {
-            include 'stationbroadcast-*.jar'
-            include 'createplatformbroadcast-*.jar'
-            exclude current
-        }.files.each { it.delete() }
-    }
-}
-
-tasks.named('build') {
-    dependsOn tasks.named('copyToBuilt')
 }

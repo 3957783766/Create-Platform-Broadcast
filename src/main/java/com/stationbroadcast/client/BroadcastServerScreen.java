@@ -27,7 +27,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class BroadcastServerScreen extends Screen implements MenuAccess<BroadcastServerMenu> {
     private static final int PANEL_WIDTH = 420;
@@ -394,12 +394,12 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
 
     private void onToggleBind() {
         sendSave(Component.translatable("gui.stationbroadcast.server.status.binding"));
-        PacketDistributor.sendToServer(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.TOGGLE_BIND));
+        ClientPlayNetworking.send(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.TOGGLE_BIND));
     }
 
     private void onScanBind() {
         sendSave(Component.translatable("gui.stationbroadcast.server.status.scanning"));
-        PacketDistributor.sendToServer(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.SCAN_BIND));
+        ClientPlayNetworking.send(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.SCAN_BIND));
     }
 
     private void onRemoteBroadcast() {
@@ -408,7 +408,7 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
             return;
         }
         sendSave(Component.translatable("gui.stationbroadcast.status.playing"));
-        PacketDistributor.sendToServer(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.REMOTE_BROADCAST));
+        ClientPlayNetworking.send(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.REMOTE_BROADCAST));
     }
 
     private void onTriggerBound() {
@@ -417,7 +417,7 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
             return;
         }
         sendSave(Component.translatable("gui.stationbroadcast.status.playing"));
-        PacketDistributor.sendToServer(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.TRIGGER_BOUND));
+        ClientPlayNetworking.send(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.TRIGGER_BOUND));
     }
 
     private void onClearSchedule() {
@@ -548,7 +548,7 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
     }
 
     private void sendSave(Component status) {
-        PacketDistributor.sendToServer(new SaveServerConfigC2SPayload(this.pos, this.draft));
+        ClientPlayNetworking.send(new SaveServerConfigC2SPayload(this.pos, this.draft));
         setStatus(status != null ? status : Component.translatable("gui.stationbroadcast.status.saving"), STATUS_INFO, 3000L);
     }
 

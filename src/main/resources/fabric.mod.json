@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "stationbroadcast",
+  "version": "1.0.6-beta-2-fabric",
+  "name": "Create: Platform Broadcast",
+  "description": "Create: Platform Broadcast adds a placeable station speaker block, a Broadcast Server block, a Platform Display block and a dedicated creative tab. Right-click a speaker to edit broadcast text, radius, volume, speed, jingles and redstone trigger options. The server sends broadcasts to players in range and each Windows client speaks them with the local Chinese SAPI voice (Microsoft Huihui Desktop preferred), with synthesized ding-dong / du jingles. The Broadcast Server binds speakers into named groups for remote broadcasting and 8 configurable daily scheduled broadcasts, including scanning nearby loaded speakers. The Platform Display block can be placed adjacent into arbitrary rectangular screens, shows a rolling/manual notice and can output a redstone signal while boarding is active.",
+  "authors": [
+    "StationBroadcast"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "icon": "icon.png",
+  "environment": "*",
+  "accessWidener": "stationbroadcast.accesswidener",
+  "entrypoints": {
+    "main": [
+      "com.stationbroadcast.StationBroadcastMod"
+    ],
+    "client": [
+      "com.stationbroadcast.client.ClientSetup"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}

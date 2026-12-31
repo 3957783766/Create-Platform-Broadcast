@@ -1,7 +1,7 @@
 package com.stationbroadcast.audio;
 
 import com.stationbroadcast.config.SpeakerConfig;
-import net.neoforged.fml.loading.FMLPaths;
+import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -99,12 +99,12 @@ public final class JinglePlayer {
 
     private static Path resolveJingleDirectory() {
         try {
-            Path configDir = FMLPaths.CONFIGDIR.get();
+            Path configDir = FabricLoader.getInstance().getConfigDir();
             if (configDir != null) {
                 return configDir.resolve(CONFIG_FOLDER);
             }
         } catch (Throwable ignored) {
-            // Outside the game (e.g. unit tests) FMLPaths may not be initialized.
+            // Outside a Fabric runtime (e.g. unit tests) the loader is unavailable.
         }
         return Path.of(System.getProperty("user.dir", ".")).resolve("config").resolve(CONFIG_FOLDER);
     }

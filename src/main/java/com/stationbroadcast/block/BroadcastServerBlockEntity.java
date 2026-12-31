@@ -6,6 +6,7 @@ import com.stationbroadcast.menu.BroadcastServerMenu;
 import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.server.BroadcastServerScheduler;
 import java.util.Arrays;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -15,7 +16,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.MenuProvider;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class BroadcastServerBlockEntity extends BlockEntity implements MenuProvider {
+public class BroadcastServerBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
     public static final int REMOTE_COOLDOWN_TICKS = 10;
     public static final String CONFIG_TAG = "ServerConfig";
     public static final String STATE_TAG = "ServerState";
@@ -36,7 +37,7 @@ public class BroadcastServerBlockEntity extends BlockEntity implements MenuProvi
     private long lastRemoteGameTime;
 
     public BroadcastServerBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.BROADCAST_SERVER.get(), pos, state);
+        super(ModBlockEntities.BROADCAST_SERVER, pos, state);
     }
 
     private static long[] emptyDays() {
@@ -135,6 +136,11 @@ public class BroadcastServerBlockEntity extends BlockEntity implements MenuProvi
     @Override
     public Component getDisplayName() {
         return Component.translatable("container.stationbroadcast.broadcast_server");
+    }
+
+    @Override
+    public BlockPos getScreenOpeningData(ServerPlayer player) {
+        return this.getBlockPos();
     }
 
     @Override

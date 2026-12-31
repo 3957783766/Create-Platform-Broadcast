@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.stationbroadcast.network.SyncServerConfigS2CPayload;
 import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.server.ServerBindingManager;
-import java.util.OptionalInt;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,8 +25,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.common.extensions.IPlayerExtension;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public class BroadcastServerBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -76,19 +74,17 @@ public class BroadcastServerBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return null;
         }
-        return createTickerHelper(type, ModBlockEntities.BROADCAST_SERVER.get(), BroadcastServerBlockEntity::serverTick);
+        return createTickerHelper(type, ModBlockEntities.BROADCAST_SERVER, BroadcastServerBlockEntity::serverTick);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof BroadcastServerBlockEntity server) {
-            OptionalInt opened = ((IPlayerExtension) serverPlayer).openMenu(server, pos);
-            if (opened.isPresent()) {
-                PacketDistributor.sendToPlayer(serverPlayer,
-                        new SyncServerConfigS2CPayload(pos, server.getConfig(), false,
-                                ServerBindingManager.isPending(serverPlayer, pos)));
-            }
+            serverPlayer.openMenu(server);
+            ServerPlayNetworking.send(serverPlayer,
+                    new SyncServerConfigS2CPayload(pos, server.getConfig(), false,
+                            ServerBindingManager.isPending(serverPlayer, pos)));
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

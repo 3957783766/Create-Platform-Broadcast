@@ -36,8 +36,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.slf4j.Logger;
 
 /**
@@ -414,7 +413,7 @@ public final class PlatformDisplayManager {
         if (target == null || pos == null || display == null) {
             return;
         }
-        if (!((ICommonPacketListener) target.connection).hasChannel(SyncDisplayConfigS2CPayload.TYPE)) {
+        if (!ServerPlayNetworking.canSend(target, SyncDisplayConfigS2CPayload.TYPE)) {
             return;
         }
         ServerLevel level = target.serverLevel();
@@ -424,7 +423,7 @@ public final class PlatformDisplayManager {
         List<String> stations = railwayAvailable ? RailwayNavigatorCompat.knownStations() : List.of();
         List<BlockPos> nearbyServers = nearbyServersWith(level, pos, config.serverPos());
         try {
-            PacketDistributor.sendToPlayer(target, new SyncDisplayConfigS2CPayload(
+            ServerPlayNetworking.send(target, new SyncDisplayConfigS2CPayload(
                     pos, config, afterSave, stations, railwayAvailable, nearbyServers,
                     resolved.state(), resolved.station(), resolved.lineFilter(),
                     resolved.trainFilter(), resolved.platformFilter()));

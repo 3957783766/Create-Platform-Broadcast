@@ -25,10 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.common.extensions.IPlayerExtension;
-import net.neoforged.neoforge.network.PacketDistributor;
-
-import java.util.OptionalInt;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 public class StationSpeakerBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -78,7 +75,7 @@ public class StationSpeakerBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return null;
         }
-        return createTickerHelper(type, ModBlockEntities.STATION_SPEAKER.get(), StationSpeakerBlockEntity::serverTick);
+        return createTickerHelper(type, ModBlockEntities.STATION_SPEAKER, StationSpeakerBlockEntity::serverTick);
     }
 
     @Override
@@ -88,14 +85,12 @@ public class StationSpeakerBlock extends BaseEntityBlock {
                 return InteractionResult.SUCCESS;
             }
             if (level.getBlockEntity(pos) instanceof StationSpeakerBlockEntity speaker) {
-                OptionalInt opened = ((IPlayerExtension) serverPlayer).openMenu(speaker, pos);
-                if (opened.isPresent()) {
-                    boolean railwayAvailable = RailwayNavigatorCompat.isActive();
-                    PacketDistributor.sendToPlayer(serverPlayer,
-                            new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), false,
-                                    railwayAvailable ? RailwayNavigatorCompat.knownStations() : java.util.List.of(),
-                                    railwayAvailable));
-                }
+                serverPlayer.openMenu(speaker);
+                boolean railwayAvailable = RailwayNavigatorCompat.isActive();
+                ServerPlayNetworking.send(serverPlayer,
+                        new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), false,
+                                railwayAvailable ? RailwayNavigatorCompat.knownStations() : java.util.List.of(),
+                                railwayAvailable));
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

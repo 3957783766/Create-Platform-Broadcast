@@ -3,7 +3,6 @@ package com.stationbroadcast.block;
 import com.mojang.serialization.MapCodec;
 import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.server.PlatformDisplayManager;
-import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -13,6 +12,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -24,16 +24,20 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.common.extensions.IPlayerExtension;
 
 public class PlatformDisplayBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public PlatformDisplayBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(POWERED, false));
     }
 
     @Override
@@ -43,7 +47,27 @@ public class PlatformDisplayBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, POWERED);
+    }
+
+    @Override
+    protected boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return state.getValue(POWERED) ? 15 : 0;
+    }
+
+    public static void syncPowered(Level level, BlockPos pos, boolean powered) {
+        if (level == null || level.isClientSide() || pos == null) {
+            return;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof PlatformDisplayBlock && state.getValue(POWERED) != powered) {
+            level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_ALL);
+        }
     }
 
     @Override
@@ -76,7 +100,7 @@ public class PlatformDisplayBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return null;
         }
-        return createTickerHelper(type, ModBlockEntities.PLATFORM_DISPLAY.get(), PlatformDisplayBlockEntity::serverTick);
+        return createTickerHelper(type, ModBlockEntities.PLATFORM_DISPLAY, PlatformDisplayBlockEntity::serverTick);
     }
 
     @Override
@@ -132,10 +156,8 @@ public class PlatformDisplayBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof PlatformDisplayBlockEntity display) {
-            OptionalInt opened = ((IPlayerExtension) serverPlayer).openMenu(display, pos);
-            if (opened.isPresent()) {
-                PlatformDisplayManager.syncToPlayer(serverPlayer, pos, display, false);
-            }
+            serverPlayer.openMenu(display);
+            PlatformDisplayManager.syncToPlayer(serverPlayer, pos, display, false);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

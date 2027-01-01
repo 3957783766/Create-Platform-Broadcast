@@ -110,6 +110,18 @@ public final class PlatformDisplayLogic {
         return (status == null ? DisplayRow.Status.WAITING : status).translationKey();
     }
 
+    public static boolean hasBoarding(List<DisplayRow> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return false;
+        }
+        for (DisplayRow row : rows) {
+            if (row != null && row.status() == DisplayRow.Status.BOARDING) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static int statusColor(DisplayRow.Status status) {
         if (status == null) {
             return 0xFF66FF88;

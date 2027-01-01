@@ -3,6 +3,7 @@ package com.stationbroadcast.block;
 import com.mojang.serialization.MapCodec;
 import com.stationbroadcast.display.PlatformDisplayConfig;
 import com.stationbroadcast.display.PlatformDisplayData;
+import com.stationbroadcast.display.PlatformDisplayLogic;
 import com.stationbroadcast.menu.PlatformDisplayMenu;
 import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.server.PlatformDisplayManager;
@@ -134,6 +135,10 @@ public class PlatformDisplayBlockEntity extends BlockEntity implements MenuProvi
                 BlockState state = this.getBlockState();
                 level.sendBlockUpdated(this.getBlockPos(), state, state, Block.UPDATE_ALL);
             }
+        }
+        if (this.level != null && !this.level.isClientSide()) {
+            PlatformDisplayBlock.syncPowered(this.level, this.getBlockPos(),
+                    PlatformDisplayLogic.hasBoarding(this.data.rows()));
         }
     }
 

@@ -4,7 +4,7 @@ license = "MIT"
 
 [[mods]]
 modId = "stationbroadcast"
-version = "1.0.6-beta-1"
+version = "1.0.6-beta-2"
 displayName = "Create: Platform Broadcast"
 authors = "StationBroadcast"
 logoFile = "icon.png"

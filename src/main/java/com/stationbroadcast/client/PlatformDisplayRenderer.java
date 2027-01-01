@@ -31,18 +31,20 @@ import org.joml.Matrix4f;
  */
 public class PlatformDisplayRenderer implements BlockEntityRenderer<PlatformDisplayBlockEntity> {
     private static final float TILE_UNITS = 128f;
-    private static final float EPS = 0.004f;
-    private static final float FILL_Z = 0.5f;
-    private static final float LINE_Z = 0.62f;
-    private static final float TEXT_Z = 1.0f;
+    private static final float EPS = 0.02f;
+    private static final float FILL_Z = 1.0f;
+    private static final float ALT_Z = 1.25f;
+    private static final float LINE_Z = 1.5f;
+    private static final float DOT_Z = 2.0f;
+    private static final float TEXT_Z = 4.0f;
     private static final int ROW_LIGHT = 0xF000F0;
 
-    private static final int COLOR_BACKGROUND = 0xF20A0B0A;
-    private static final int COLOR_HEADER_BAND = 0xE0141614;
-    private static final int COLOR_COLUMN_BAND = 0xE0101210;
-    private static final int COLOR_ROW_PANEL = 0xE00C0E0C;
+    private static final int COLOR_BACKGROUND = 0xFF0A0B0A;
+    private static final int COLOR_HEADER_BAND = 0xFF141614;
+    private static final int COLOR_COLUMN_BAND = 0xFF101210;
+    private static final int COLOR_ROW_PANEL = 0xFF0C0E0C;
     private static final int COLOR_ROW_ALT = 0x14FFFFFF;
-    private static final int COLOR_TICKER_BAND = 0xE00E100E;
+    private static final int COLOR_TICKER_BAND = 0xFF0E100E;
     private static final int COLOR_ACCENT = 0xFFD9362B;
     private static final int COLOR_SEPARATOR = 0x30FFFFFF;
     private static final int COLOR_TITLE = 0xFFFFB92E;
@@ -72,7 +74,7 @@ public class PlatformDisplayRenderer implements BlockEntityRenderer<PlatformDisp
 
     private static final ResourceLocation FILL_TEXTURE =
             ResourceLocation.withDefaultNamespace("textures/misc/white.png");
-    private static final RenderType FILL_TYPE = RenderType.text(FILL_TEXTURE);
+    private static final RenderType FILL_TYPE = RenderType.textPolygonOffset(FILL_TEXTURE);
 
     private final Font font;
 
@@ -120,7 +122,7 @@ public class PlatformDisplayRenderer implements BlockEntityRenderer<PlatformDisp
         PlatformDisplayConfig config = display.getConfig();
         PlatformDisplayData data = display.getData();
 
-        fillRect(quads, base, 0f, 0f, screenW, screenH, 0.4f, COLOR_BACKGROUND,
+        fillRect(quads, base, 0f, 0f, screenW, screenH, 0f, COLOR_BACKGROUND,
                 tileX0, tileX1, tileY0, tileY1);
 
         if (data.oversized()) {
@@ -184,7 +186,7 @@ public class PlatformDisplayRenderer implements BlockEntityRenderer<PlatformDisp
             float ry0 = rowsY0 + i * rowH;
             float ry1 = ry0 + rowH;
             if ((i & 1) == 0) {
-                fillRect(quads, base, panelX0 + 2f, ry0, panelX1 - 2f, ry1, 0.55f, COLOR_ROW_ALT,
+                fillRect(quads, base, panelX0 + 2f, ry0, panelX1 - 2f, ry1, ALT_Z, COLOR_ROW_ALT,
                         tileX0, tileX1, tileY0, tileY1);
             }
             if (i < slots - 1) {
@@ -301,7 +303,7 @@ public class PlatformDisplayRenderer implements BlockEntityRenderer<PlatformDisp
             dotColor = DOT_YELLOW;
         }
         float dotY = headerY0 + (headerH - dotSize) * 0.5f;
-        fillRect(quads, base, dotX, dotY, dotX + dotSize, dotY + dotSize, 0.7f, dotColor,
+        fillRect(quads, base, dotX, dotY, dotX + dotSize, dotY + dotSize, DOT_Z, dotColor,
                 tileX0, tileX1, tileY0, tileY1);
     }
 

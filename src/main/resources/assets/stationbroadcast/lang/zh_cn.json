@@ -189,5 +189,14 @@
   "display.stationbroadcast.no_railway": "未检测到机械动力：航科学\n仅显示公告",
   "display.stationbroadcast.no_station": "尚未绑定车站\n右键点击显示器进行配置",
   "display.stationbroadcast.no_trains": "暂无后续车次",
-  "display.stationbroadcast.oversized": "屏幕过大"
+  "display.stationbroadcast.oversized": "屏幕过大",
+  "gui.stationbroadcast.beta.title": "Create: Platform Broadcast",
+  "gui.stationbroadcast.beta.badge": "公开测试版 · v%s",
+  "gui.stationbroadcast.beta.warning.title": "⚠ 测试版 v%s 提示：可能存在 Bug",
+  "gui.stationbroadcast.beta.warning.body": "当前为测试版本，可能存在界面显示异常、配置同步失败、显示错位或语音播报故障等 Bug，不代表最终正式版品质。点击下方即可跳转模组网站查看更新日志与反馈问题！",
+  "gui.stationbroadcast.beta.focus": "测试重点：站台显示器拼接大屏与公告滚动 · 广播服务器分组与定时播报 · 本地 SAPI 中文语音与提示音",
+  "gui.stationbroadcast.beta.site": "模组官网：modrinth.com/mod/create-platform-broadcast/versions",
+  "gui.stationbroadcast.beta.button.changelog": "查看更新日志",
+  "gui.stationbroadcast.beta.button.github": "GitHub 更新与反馈",
+  "gui.stationbroadcast.beta.button.dismiss": "已知晓，继续进入"
 }

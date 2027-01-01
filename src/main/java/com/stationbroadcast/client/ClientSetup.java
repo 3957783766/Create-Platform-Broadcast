@@ -8,10 +8,14 @@ import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.registry.ModMenus;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 
 public final class ClientSetup implements ClientModInitializer {
+    private static boolean betaNoticeShown;
+
     private ClientSetup() {
     }
 
@@ -21,6 +25,22 @@ public final class ClientSetup implements ClientModInitializer {
         MenuScreens.register(ModMenus.BROADCAST_SERVER, BroadcastServerScreen::new);
         MenuScreens.register(ModMenus.PLATFORM_DISPLAY, PlatformDisplayScreen::new);
         BlockEntityRenderers.register(ModBlockEntities.PLATFORM_DISPLAY, PlatformDisplayRenderer::new);
+
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (betaNoticeShown || !(screen instanceof TitleScreen titleScreen)) {
+                return;
+            }
+            String version = BetaNoticeScreen.currentVersion();
+            if (!BetaNoticeScreen.isBetaVersion(version)) {
+                return;
+            }
+            betaNoticeShown = true;
+            client.execute(() -> {
+                if (client.screen == titleScreen) {
+                    client.setScreen(new BetaNoticeScreen(titleScreen, version));
+                }
+            });
+        });
 
         ClientPlayNetworking.registerGlobalReceiver(BroadcastS2CPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> ClientBroadcastPlayer.handle(payload)));

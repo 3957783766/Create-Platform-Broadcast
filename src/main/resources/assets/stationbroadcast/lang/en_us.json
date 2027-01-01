@@ -189,5 +189,14 @@
   "display.stationbroadcast.no_railway": "Create Railways Navigator not detected\nShowing notice only",
   "display.stationbroadcast.no_station": "No station bound\nRight-click the display to configure",
   "display.stationbroadcast.no_trains": "No upcoming trains",
-  "display.stationbroadcast.oversized": "Screen too large"
+  "display.stationbroadcast.oversized": "Screen too large",
+  "gui.stationbroadcast.beta.title": "Create: Platform Broadcast",
+  "gui.stationbroadcast.beta.badge": "Public Beta · v%s",
+  "gui.stationbroadcast.beta.warning.title": "⚠ Beta v%s notice: bugs may exist",
+  "gui.stationbroadcast.beta.warning.body": "This is a beta build. UI glitches, config sync failures, display misalignment or speech playback issues may still occur, and it does not represent final release quality. Use the buttons below to open the mod page for changelogs and feedback!",
+  "gui.stationbroadcast.beta.focus": "Focus: multi-block Platform Display & scrolling notices · Broadcast Server groups & daily schedules · local Windows SAPI Chinese TTS & jingles",
+  "gui.stationbroadcast.beta.site": "Mod page: modrinth.com/mod/create-platform-broadcast/versions",
+  "gui.stationbroadcast.beta.button.changelog": "View Changelog",
+  "gui.stationbroadcast.beta.button.github": "GitHub Updates & Feedback",
+  "gui.stationbroadcast.beta.button.dismiss": "Got it, continue"
 }

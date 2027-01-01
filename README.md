@@ -27,6 +27,7 @@ gradlew.bat build
 - 可用：车站广播喇叭（手动多行文本、停顿标签、半径/音量/语速、提示音、红石触发、Windows 本地 SAPI 中文语音）、独立创造标签页与方块配方/战利品表；广播服务器（绑定/分组/扫描绑定/远程播报/每日 8 时段定时播报）；站台显示器（拼接大屏、LED 风格、标题/副标题/公告滚动、时钟日期、独立/同步广播服务器配置、界面与配置同步网络包）。
 - 不可用/自动降级：CRN 车次表与自动播报（自动页会提示未安装 CRN、无车站可选）、依赖“正在检票”车次的红石检票信号（没有 CRN 时不会输出 15 级信号）、Sable 移动子世界兼容（`RailwayNavigatorCompat` / `SableCompat` 通过 `FabricLoader.isModLoaded` 判断，保持可编译但不激活）。
 - 网络协议版本仍为 `4`，与 NeoForge 版不互通（联机时服务端与客户端都使用 Fabric 版即可）。
+- 测试版启动提示：Fabric 版同样包含 `BetaNoticeScreen`（`ClientSetup` 通过 `ScreenEvents.AFTER_INIT` 在标题界面首次出现时弹出）；只要 `fabric.mod.json` 中的版本号包含 `beta`（当前为 `1.0.6-beta-2-fabric`），每次启动游戏都会弹出测试版提示，按 ESC 或“已知晓，继续进入”关闭；正式版版本号不含 beta 时不会弹出。
 
 ## 版本亮点
 

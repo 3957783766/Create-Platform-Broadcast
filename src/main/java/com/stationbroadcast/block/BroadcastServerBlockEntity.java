@@ -8,9 +8,9 @@ import com.stationbroadcast.server.BroadcastServerScheduler;
 import java.util.Arrays;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class BroadcastServerBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
+public class BroadcastServerBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory {
     public static final int REMOTE_COOLDOWN_TICKS = 10;
     public static final String CONFIG_TAG = "ServerConfig";
     public static final String STATE_TAG = "ServerState";
@@ -96,8 +96,8 @@ public class BroadcastServerBlockEntity extends BlockEntity implements ExtendedS
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.config = tag.contains(CONFIG_TAG, Tag.TAG_COMPOUND)
                 ? BroadcastServerConfig.fromNbt(tag.getCompound(CONFIG_TAG))
                 : BroadcastServerConfig.DEFAULT;
@@ -115,8 +115,8 @@ public class BroadcastServerBlockEntity extends BlockEntity implements ExtendedS
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.put(CONFIG_TAG, this.config.toNbt());
         CompoundTag state = new CompoundTag();
         state.putLongArray("LastDays", this.lastFiredScheduleDay);
@@ -124,8 +124,8 @@ public class BroadcastServerBlockEntity extends BlockEntity implements ExtendedS
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return this.saveWithoutMetadata(registries);
+    public CompoundTag getUpdateTag() {
+        return this.saveWithoutMetadata();
     }
 
     @Override
@@ -139,8 +139,8 @@ public class BroadcastServerBlockEntity extends BlockEntity implements ExtendedS
     }
 
     @Override
-    public BlockPos getScreenOpeningData(ServerPlayer player) {
-        return this.getBlockPos();
+    public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buf) {
+        buf.writeBlockPos(this.getBlockPos());
     }
 
     @Override

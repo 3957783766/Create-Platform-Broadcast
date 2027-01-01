@@ -8,9 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
 public record SyncSpeakerConfigS2CPayload(
@@ -18,15 +16,11 @@ public record SyncSpeakerConfigS2CPayload(
         SpeakerConfig config,
         boolean afterSave,
         List<String> stations,
-        boolean railwayAvailable) implements CustomPacketPayload {
+        boolean railwayAvailable) {
 
     public static final int MAX_STATIONS = 512;
 
-    public static final Type<SyncSpeakerConfigS2CPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, "sync_config"));
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, SyncSpeakerConfigS2CPayload> STREAM_CODEC =
-            StreamCodec.of(SyncSpeakerConfigS2CPayload::encode, SyncSpeakerConfigS2CPayload::decode);
+    public static final ResourceLocation ID = new ResourceLocation(StationBroadcastMod.MOD_ID, "sync_config");
 
     public SyncSpeakerConfigS2CPayload {
         pos = Objects.requireNonNull(pos, "pos");
@@ -34,14 +28,9 @@ public record SyncSpeakerConfigS2CPayload(
         stations = stations == null ? List.of() : List.copyOf(stations);
     }
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
-    }
-
-    private static void encode(RegistryFriendlyByteBuf buf, SyncSpeakerConfigS2CPayload payload) {
+    public static void write(FriendlyByteBuf buf, SyncSpeakerConfigS2CPayload payload) {
         buf.writeBlockPos(payload.pos());
-        SpeakerConfig.STREAM_CODEC.encode(buf, payload.config());
+        SpeakerConfig.encode(buf, payload.config());
         buf.writeBoolean(payload.afterSave());
         List<String> stations = payload.stations();
         int count = Math.min(stations.size(), MAX_STATIONS);
@@ -53,9 +42,9 @@ public record SyncSpeakerConfigS2CPayload(
         buf.writeBoolean(payload.railwayAvailable());
     }
 
-    private static SyncSpeakerConfigS2CPayload decode(RegistryFriendlyByteBuf buf) {
+    public static SyncSpeakerConfigS2CPayload read(FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        SpeakerConfig config = SpeakerConfig.STREAM_CODEC.decode(buf);
+        SpeakerConfig config = SpeakerConfig.decode(buf);
         boolean afterSave = buf.readBoolean();
         int count = buf.readVarInt();
         if (count < 0 || count > MAX_STATIONS) {

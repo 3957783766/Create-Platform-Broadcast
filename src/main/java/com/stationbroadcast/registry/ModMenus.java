@@ -5,32 +5,28 @@ import com.stationbroadcast.menu.BroadcastServerMenu;
 import com.stationbroadcast.menu.PlatformDisplayMenu;
 import com.stationbroadcast.menu.StationSpeakerMenu;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
 public final class ModMenus {
-    public static final ExtendedScreenHandlerType<StationSpeakerMenu, BlockPos> STATION_SPEAKER = Registry.register(
+    public static final ExtendedScreenHandlerType<StationSpeakerMenu> STATION_SPEAKER = Registry.register(
             BuiltInRegistries.MENU,
-            ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, "station_speaker"),
+            new ResourceLocation(StationBroadcastMod.MOD_ID, "station_speaker"),
             new ExtendedScreenHandlerType<>(
-                    (containerId, inventory, pos) -> new StationSpeakerMenu(containerId, inventory, pos),
-                    BlockPos.STREAM_CODEC));
+                    (containerId, inventory, buf) -> new StationSpeakerMenu(containerId, inventory, buf.readBlockPos())));
 
-    public static final ExtendedScreenHandlerType<BroadcastServerMenu, BlockPos> BROADCAST_SERVER = Registry.register(
+    public static final ExtendedScreenHandlerType<BroadcastServerMenu> BROADCAST_SERVER = Registry.register(
             BuiltInRegistries.MENU,
-            ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, "broadcast_server"),
+            new ResourceLocation(StationBroadcastMod.MOD_ID, "broadcast_server"),
             new ExtendedScreenHandlerType<>(
-                    (containerId, inventory, pos) -> new BroadcastServerMenu(containerId, inventory, pos),
-                    BlockPos.STREAM_CODEC));
+                    (containerId, inventory, buf) -> new BroadcastServerMenu(containerId, inventory, buf.readBlockPos())));
 
-    public static final ExtendedScreenHandlerType<PlatformDisplayMenu, BlockPos> PLATFORM_DISPLAY = Registry.register(
+    public static final ExtendedScreenHandlerType<PlatformDisplayMenu> PLATFORM_DISPLAY = Registry.register(
             BuiltInRegistries.MENU,
-            ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, "platform_display"),
+            new ResourceLocation(StationBroadcastMod.MOD_ID, "platform_display"),
             new ExtendedScreenHandlerType<>(
-                    (containerId, inventory, pos) -> new PlatformDisplayMenu(containerId, inventory, pos),
-                    BlockPos.STREAM_CODEC));
+                    (containerId, inventory, buf) -> new PlatformDisplayMenu(containerId, inventory, buf.readBlockPos())));
 
     private ModMenus() {
     }

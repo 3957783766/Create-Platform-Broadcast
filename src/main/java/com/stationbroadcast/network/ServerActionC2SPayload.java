@@ -4,12 +4,10 @@ import com.stationbroadcast.StationBroadcastMod;
 import io.netty.handler.codec.DecoderException;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
-public record ServerActionC2SPayload(BlockPos pos, Action action) implements CustomPacketPayload {
+public record ServerActionC2SPayload(BlockPos pos, Action action) {
 
     public enum Action {
         TOGGLE_BIND,
@@ -24,28 +22,19 @@ public record ServerActionC2SPayload(BlockPos pos, Action action) implements Cus
         }
     }
 
-    public static final Type<ServerActionC2SPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, "server_action"));
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, ServerActionC2SPayload> STREAM_CODEC =
-            StreamCodec.of(ServerActionC2SPayload::encode, ServerActionC2SPayload::decode);
+    public static final ResourceLocation ID = new ResourceLocation(StationBroadcastMod.MOD_ID, "server_action");
 
     public ServerActionC2SPayload {
         pos = Objects.requireNonNull(pos, "pos");
         action = Objects.requireNonNull(action, "action");
     }
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
-    }
-
-    private static void encode(RegistryFriendlyByteBuf buf, ServerActionC2SPayload payload) {
+    public static void write(FriendlyByteBuf buf, ServerActionC2SPayload payload) {
         buf.writeBlockPos(payload.pos());
         buf.writeVarInt(payload.action().ordinal());
     }
 
-    private static ServerActionC2SPayload decode(RegistryFriendlyByteBuf buf) {
+    public static ServerActionC2SPayload read(FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
         int id = buf.readVarInt();
         Action action = Action.byId(id);

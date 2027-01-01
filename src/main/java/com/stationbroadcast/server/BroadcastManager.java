@@ -7,6 +7,7 @@ import com.stationbroadcast.compat.RailwayNavigatorCompat;
 import com.stationbroadcast.compat.SableCompat;
 import com.stationbroadcast.config.SpeakerConfig;
 import com.stationbroadcast.network.BroadcastS2CPayload;
+import com.stationbroadcast.network.ModNetwork;
 import com.stationbroadcast.network.SyncSpeakerConfigS2CPayload;
 import com.stationbroadcast.text.BroadcastScript;
 import java.util.List;
@@ -59,13 +60,13 @@ public final class BroadcastManager {
             if (other != player && other.distanceToSqr(center) > MAX_USE_DISTANCE * MAX_USE_DISTANCE) {
                 continue;
             }
-            if (!ServerPlayNetworking.canSend(other, SyncSpeakerConfigS2CPayload.TYPE)) {
+            if (!ServerPlayNetworking.canSend(other, SyncSpeakerConfigS2CPayload.ID)) {
                 continue;
             }
             try {
-                ServerPlayNetworking.send(other,
-                        new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), other == player,
-                                stations, railwayAvailable));
+                ModNetwork.send(other, SyncSpeakerConfigS2CPayload.ID, buf ->
+                        SyncSpeakerConfigS2CPayload.write(buf, new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), other == player,
+                                stations, railwayAvailable)));
             } catch (RuntimeException e) {
                 LOGGER.warn("Failed to sync speaker config to {}: {}", other.getGameProfile().getName(), e.toString());
             }
@@ -145,13 +146,13 @@ public final class BroadcastManager {
             if (player.distanceToSqr(center) > radiusSq) {
                 continue;
             }
-            if (!ServerPlayNetworking.canSend(player, BroadcastS2CPayload.TYPE)) {
+            if (!ServerPlayNetworking.canSend(player, BroadcastS2CPayload.ID)) {
                 LOGGER.debug("Skipping {} at {}: client does not advertise the Station Broadcast channel",
                         player.getGameProfile().getName(), pos.toShortString());
                 continue;
             }
             try {
-                ServerPlayNetworking.send(player, payload);
+                ModNetwork.send(player, BroadcastS2CPayload.ID, buf -> BroadcastS2CPayload.write(buf, payload));
                 recipients++;
             } catch (RuntimeException e) {
                 LOGGER.warn("Failed to send broadcast to {}: {}",
@@ -193,11 +194,11 @@ public final class BroadcastManager {
             if (player.distanceToSqr(center) > radiusSq) {
                 continue;
             }
-            if (!ServerPlayNetworking.canSend(player, BroadcastS2CPayload.TYPE)) {
+            if (!ServerPlayNetworking.canSend(player, BroadcastS2CPayload.ID)) {
                 continue;
             }
             try {
-                ServerPlayNetworking.send(player, payload);
+                ModNetwork.send(player, BroadcastS2CPayload.ID, buf -> BroadcastS2CPayload.write(buf, payload));
                 recipients++;
             } catch (RuntimeException e) {
                 LOGGER.warn("Failed to send auto broadcast to {}: {}",

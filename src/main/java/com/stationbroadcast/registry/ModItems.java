@@ -22,7 +22,7 @@ public final class ModItems {
 
     private static BlockItem register(String name, Block block) {
         return Registry.register(BuiltInRegistries.ITEM,
-                ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, name),
+                new ResourceLocation(StationBroadcastMod.MOD_ID, name),
                 new BlockItem(block, new Item.Properties()));
     }
 }

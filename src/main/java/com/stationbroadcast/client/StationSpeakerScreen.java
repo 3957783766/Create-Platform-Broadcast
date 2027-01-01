@@ -25,7 +25,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class StationSpeakerScreen extends Screen implements MenuAccess<StationSpeakerMenu> {
     private static final int PANEL_WIDTH = 420;
@@ -381,7 +380,7 @@ public class StationSpeakerScreen extends Screen implements MenuAccess<StationSp
             return;
         }
         this.activePage = Math.max(0, Math.min(TAB_COUNT - 1, page));
-        this.clearFocus();
+        this.setFocused(null);
         this.applyPageVisibility();
     }
 
@@ -531,7 +530,7 @@ public class StationSpeakerScreen extends Screen implements MenuAccess<StationSp
             setStatus(Component.translatable("message.stationbroadcast.empty_text"), STATUS_ERROR, 3000L);
             return;
         }
-        ClientPlayNetworking.send(new SaveSpeakerConfigC2SPayload(this.pos, config));
+        ClientNetwork.send(SaveSpeakerConfigC2SPayload.ID, buf -> SaveSpeakerConfigC2SPayload.write(buf, new SaveSpeakerConfigC2SPayload(this.pos, config)));
         setStatus(Component.translatable("gui.stationbroadcast.status.saving"), STATUS_INFO, 3000L);
     }
 
@@ -541,8 +540,8 @@ public class StationSpeakerScreen extends Screen implements MenuAccess<StationSp
             setStatus(Component.translatable("message.stationbroadcast.empty_text"), STATUS_ERROR, 3000L);
             return;
         }
-        ClientPlayNetworking.send(new SaveSpeakerConfigC2SPayload(this.pos, config));
-        ClientPlayNetworking.send(new TriggerSpeakerC2SPayload(this.pos));
+        ClientNetwork.send(SaveSpeakerConfigC2SPayload.ID, buf -> SaveSpeakerConfigC2SPayload.write(buf, new SaveSpeakerConfigC2SPayload(this.pos, config)));
+        ClientNetwork.send(TriggerSpeakerC2SPayload.ID, buf -> TriggerSpeakerC2SPayload.write(buf, new TriggerSpeakerC2SPayload(this.pos)));
         setStatus(Component.translatable("gui.stationbroadcast.status.playing"), STATUS_INFO, 3000L);
     }
 
@@ -572,7 +571,7 @@ public class StationSpeakerScreen extends Screen implements MenuAccess<StationSp
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics guiGraphics) {
         guiGraphics.fill(0, 0, this.width, this.height, 0x88000000);
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
@@ -585,6 +584,7 @@ public class StationSpeakerScreen extends Screen implements MenuAccess<StationSp
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;

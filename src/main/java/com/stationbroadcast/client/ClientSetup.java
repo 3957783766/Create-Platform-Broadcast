@@ -42,23 +42,31 @@ public final class ClientSetup implements ClientModInitializer {
             });
         });
 
-        ClientPlayNetworking.registerGlobalReceiver(BroadcastS2CPayload.TYPE, (payload, context) ->
-                context.client().execute(() -> ClientBroadcastPlayer.handle(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(BroadcastS2CPayload.ID, (client, handler, buf, responseSender) -> {
+            BroadcastS2CPayload payload = BroadcastS2CPayload.read(buf);
+            client.execute(() -> ClientBroadcastPlayer.handle(payload));
+        });
 
-        ClientPlayNetworking.registerGlobalReceiver(SyncSpeakerConfigS2CPayload.TYPE, (payload, context) ->
-                context.client().execute(() -> ClientSpeakerConfigStore.put(
-                        payload.pos(), payload.config(), payload.afterSave(),
-                        payload.stations(), payload.railwayAvailable())));
+        ClientPlayNetworking.registerGlobalReceiver(SyncSpeakerConfigS2CPayload.ID, (client, handler, buf, responseSender) -> {
+            SyncSpeakerConfigS2CPayload payload = SyncSpeakerConfigS2CPayload.read(buf);
+            client.execute(() -> ClientSpeakerConfigStore.put(
+                    payload.pos(), payload.config(), payload.afterSave(),
+                    payload.stations(), payload.railwayAvailable()));
+        });
 
-        ClientPlayNetworking.registerGlobalReceiver(SyncServerConfigS2CPayload.TYPE, (payload, context) ->
-                context.client().execute(() -> ClientServerConfigStore.put(
-                        payload.pos(), payload.config(), payload.afterSave(), payload.bindingMode())));
+        ClientPlayNetworking.registerGlobalReceiver(SyncServerConfigS2CPayload.ID, (client, handler, buf, responseSender) -> {
+            SyncServerConfigS2CPayload payload = SyncServerConfigS2CPayload.read(buf);
+            client.execute(() -> ClientServerConfigStore.put(
+                    payload.pos(), payload.config(), payload.afterSave(), payload.bindingMode()));
+        });
 
-        ClientPlayNetworking.registerGlobalReceiver(SyncDisplayConfigS2CPayload.TYPE, (payload, context) ->
-                context.client().execute(() -> ClientDisplayConfigStore.put(
-                        payload.pos(), payload.config(), payload.afterSave(),
-                        payload.stations(), payload.railwayAvailable(), payload.nearbyServers(),
-                        payload.sourceState(), payload.resolvedStation(), payload.resolvedLineFilter(),
-                        payload.resolvedTrainFilter(), payload.resolvedPlatformFilter())));
+        ClientPlayNetworking.registerGlobalReceiver(SyncDisplayConfigS2CPayload.ID, (client, handler, buf, responseSender) -> {
+            SyncDisplayConfigS2CPayload payload = SyncDisplayConfigS2CPayload.read(buf);
+            client.execute(() -> ClientDisplayConfigStore.put(
+                    payload.pos(), payload.config(), payload.afterSave(),
+                    payload.stations(), payload.railwayAvailable(), payload.nearbyServers(),
+                    payload.sourceState(), payload.resolvedStation(), payload.resolvedLineFilter(),
+                    payload.resolvedTrainFilter(), payload.resolvedPlatformFilter()));
+        });
     }
 }

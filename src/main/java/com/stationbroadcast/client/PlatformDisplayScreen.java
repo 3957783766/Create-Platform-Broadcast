@@ -16,7 +16,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class PlatformDisplayScreen extends Screen implements MenuAccess<PlatformDisplayMenu> {
     private static final int PANEL_WIDTH = 420;
@@ -408,7 +407,7 @@ public class PlatformDisplayScreen extends Screen implements MenuAccess<Platform
     }
 
     private void onSave() {
-        ClientPlayNetworking.send(new SaveDisplayConfigC2SPayload(this.pos, this.draft));
+        ClientNetwork.send(SaveDisplayConfigC2SPayload.ID, buf -> SaveDisplayConfigC2SPayload.write(buf, new SaveDisplayConfigC2SPayload(this.pos, this.draft)));
         setStatus(Component.translatable("gui.stationbroadcast.status.saving"), STATUS_INFO, 3000L);
     }
 
@@ -438,7 +437,7 @@ public class PlatformDisplayScreen extends Screen implements MenuAccess<Platform
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics guiGraphics) {
         guiGraphics.fill(0, 0, this.width, this.height, 0x88000000);
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
@@ -451,6 +450,7 @@ public class PlatformDisplayScreen extends Screen implements MenuAccess<Platform
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;

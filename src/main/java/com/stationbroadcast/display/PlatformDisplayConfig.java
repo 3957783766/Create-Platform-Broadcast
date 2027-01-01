@@ -4,8 +4,7 @@ import com.stationbroadcast.config.AutoSettings;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 /**
  * Immutable configuration of a platform display screen. All values are
@@ -38,8 +37,6 @@ public record PlatformDisplayConfig(
             true, false, BlockPos.ZERO, "", "", "", "",
             DEFAULT_TITLE, DEFAULT_SUBTITLE, DEFAULT_NOTICE, 4, true);
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, PlatformDisplayConfig> STREAM_CODEC =
-            StreamCodec.of(PlatformDisplayConfig::encode, PlatformDisplayConfig::decode);
 
     public PlatformDisplayConfig {
         serverPos = (serverPos == null ? BlockPos.ZERO : serverPos).immutable();
@@ -156,7 +153,7 @@ public record PlatformDisplayConfig(
                 !tag.contains("AllowNonOp") || tag.getBoolean("AllowNonOp"));
     }
 
-    private static void encode(RegistryFriendlyByteBuf buf, PlatformDisplayConfig config) {
+    public static void encode(FriendlyByteBuf buf, PlatformDisplayConfig config) {
         buf.writeBoolean(config.showTrains);
         buf.writeBoolean(config.linkServer);
         buf.writeBlockPos(config.serverPos);
@@ -171,7 +168,7 @@ public record PlatformDisplayConfig(
         buf.writeBoolean(config.allowNonOp);
     }
 
-    private static PlatformDisplayConfig decode(RegistryFriendlyByteBuf buf) {
+    public static PlatformDisplayConfig decode(FriendlyByteBuf buf) {
         boolean showTrains = buf.readBoolean();
         boolean linkServer = buf.readBoolean();
         BlockPos serverPos = buf.readBlockPos();

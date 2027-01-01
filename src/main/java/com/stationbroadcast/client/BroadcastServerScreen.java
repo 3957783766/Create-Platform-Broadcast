@@ -27,7 +27,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class BroadcastServerScreen extends Screen implements MenuAccess<BroadcastServerMenu> {
     private static final int PANEL_WIDTH = 420;
@@ -303,7 +302,7 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
             return;
         }
         this.activePage = Math.max(0, Math.min(TAB_COUNT - 1, page));
-        this.clearFocus();
+        this.setFocused(null);
         this.applyPageVisibility();
     }
 
@@ -394,12 +393,12 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
 
     private void onToggleBind() {
         sendSave(Component.translatable("gui.stationbroadcast.server.status.binding"));
-        ClientPlayNetworking.send(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.TOGGLE_BIND));
+        ClientNetwork.send(ServerActionC2SPayload.ID, buf -> ServerActionC2SPayload.write(buf, new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.TOGGLE_BIND)));
     }
 
     private void onScanBind() {
         sendSave(Component.translatable("gui.stationbroadcast.server.status.scanning"));
-        ClientPlayNetworking.send(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.SCAN_BIND));
+        ClientNetwork.send(ServerActionC2SPayload.ID, buf -> ServerActionC2SPayload.write(buf, new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.SCAN_BIND)));
     }
 
     private void onRemoteBroadcast() {
@@ -408,7 +407,7 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
             return;
         }
         sendSave(Component.translatable("gui.stationbroadcast.status.playing"));
-        ClientPlayNetworking.send(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.REMOTE_BROADCAST));
+        ClientNetwork.send(ServerActionC2SPayload.ID, buf -> ServerActionC2SPayload.write(buf, new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.REMOTE_BROADCAST)));
     }
 
     private void onTriggerBound() {
@@ -417,7 +416,7 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
             return;
         }
         sendSave(Component.translatable("gui.stationbroadcast.status.playing"));
-        ClientPlayNetworking.send(new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.TRIGGER_BOUND));
+        ClientNetwork.send(ServerActionC2SPayload.ID, buf -> ServerActionC2SPayload.write(buf, new ServerActionC2SPayload(this.pos, ServerActionC2SPayload.Action.TRIGGER_BOUND)));
     }
 
     private void onClearSchedule() {
@@ -548,7 +547,7 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
     }
 
     private void sendSave(Component status) {
-        ClientPlayNetworking.send(new SaveServerConfigC2SPayload(this.pos, this.draft));
+        ClientNetwork.send(SaveServerConfigC2SPayload.ID, buf -> SaveServerConfigC2SPayload.write(buf, new SaveServerConfigC2SPayload(this.pos, this.draft)));
         setStatus(status != null ? status : Component.translatable("gui.stationbroadcast.status.saving"), STATUS_INFO, 3000L);
     }
 
@@ -578,7 +577,7 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics guiGraphics) {
         guiGraphics.fill(0, 0, this.width, this.height, 0x88000000);
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
@@ -591,6 +590,7 @@ public class BroadcastServerScreen extends Screen implements MenuAccess<Broadcas
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;

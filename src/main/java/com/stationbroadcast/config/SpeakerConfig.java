@@ -1,8 +1,7 @@
 package com.stationbroadcast.config;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 /**
  * Immutable, self-sanitizing speaker configuration shared by the block entity,
@@ -30,8 +29,6 @@ public record SpeakerConfig(
             "各位旅客请注意，开往远方的列车即将进站，请站在安全线以内候车。",
             32, 80, 1.0, true, true, true, true, AutoSettings.DEFAULT);
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, SpeakerConfig> STREAM_CODEC =
-            StreamCodec.of(SpeakerConfig::encode, SpeakerConfig::decode);
 
     public SpeakerConfig {
         text = sanitizeText(text);
@@ -187,7 +184,7 @@ public record SpeakerConfig(
         return new SpeakerConfig(text, radius, volume, speed, playStart, playEnd, redstoneEnabled, allowNonOp, auto);
     }
 
-    private static void encode(RegistryFriendlyByteBuf buf, SpeakerConfig config) {
+    public static void encode(FriendlyByteBuf buf, SpeakerConfig config) {
         buf.writeUtf(config.text, MAX_TEXT_LENGTH);
         buf.writeVarInt(config.radius);
         buf.writeVarInt(config.volume);
@@ -217,7 +214,7 @@ public record SpeakerConfig(
         buf.writeDouble(a.speed());
     }
 
-    private static SpeakerConfig decode(RegistryFriendlyByteBuf buf) {
+    public static SpeakerConfig decode(FriendlyByteBuf buf) {
         SpeakerConfig base = new SpeakerConfig(
                 buf.readUtf(MAX_TEXT_LENGTH),
                 buf.readVarInt(),

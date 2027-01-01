@@ -15,6 +15,7 @@ import com.stationbroadcast.display.PlatformDisplayConfig;
 import com.stationbroadcast.display.PlatformDisplayData;
 import com.stationbroadcast.display.PlatformDisplayLogic;
 import com.stationbroadcast.display.PlatformDisplayShape;
+import com.stationbroadcast.network.ModNetwork;
 import com.stationbroadcast.network.SyncDisplayConfigS2CPayload;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -413,7 +414,7 @@ public final class PlatformDisplayManager {
         if (target == null || pos == null || display == null) {
             return;
         }
-        if (!ServerPlayNetworking.canSend(target, SyncDisplayConfigS2CPayload.TYPE)) {
+        if (!ServerPlayNetworking.canSend(target, SyncDisplayConfigS2CPayload.ID)) {
             return;
         }
         ServerLevel level = target.serverLevel();
@@ -423,10 +424,11 @@ public final class PlatformDisplayManager {
         List<String> stations = railwayAvailable ? RailwayNavigatorCompat.knownStations() : List.of();
         List<BlockPos> nearbyServers = nearbyServersWith(level, pos, config.serverPos());
         try {
-            ServerPlayNetworking.send(target, new SyncDisplayConfigS2CPayload(
-                    pos, config, afterSave, stations, railwayAvailable, nearbyServers,
-                    resolved.state(), resolved.station(), resolved.lineFilter(),
-                    resolved.trainFilter(), resolved.platformFilter()));
+            ModNetwork.send(target, SyncDisplayConfigS2CPayload.ID, buf -> SyncDisplayConfigS2CPayload.write(buf,
+                    new SyncDisplayConfigS2CPayload(
+                            pos, config, afterSave, stations, railwayAvailable, nearbyServers,
+                            resolved.state(), resolved.station(), resolved.lineFilter(),
+                            resolved.trainFilter(), resolved.platformFilter())));
         } catch (RuntimeException e) {
             LOGGER.warn("Failed to sync display config to {}: {}",
                     target.getGameProfile().getName(), e.toString());

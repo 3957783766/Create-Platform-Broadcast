@@ -8,8 +8,8 @@ import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.server.BroadcastManager;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class StationSpeakerBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
+public class StationSpeakerBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory {
     public static final int TRIGGER_COOLDOWN_TICKS = 10;
     public static final String AUTO_STATE_TAG = "AutoState";
 
@@ -101,8 +101,8 @@ public class StationSpeakerBlockEntity extends BlockEntity implements ExtendedSc
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.config = SpeakerConfig.fromNbt(tag);
         this.autoState = AutoBroadcastState.fromNbt(tag, AUTO_STATE_TAG);
         this.lastAutoCheckGameTime = Long.MIN_VALUE;
@@ -112,15 +112,15 @@ public class StationSpeakerBlockEntity extends BlockEntity implements ExtendedSc
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         this.config.writeTo(tag);
         this.autoState.writeTo(tag, AUTO_STATE_TAG);
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return this.saveWithoutMetadata(registries);
+    public CompoundTag getUpdateTag() {
+        return this.saveWithoutMetadata();
     }
 
     @Override
@@ -134,8 +134,8 @@ public class StationSpeakerBlockEntity extends BlockEntity implements ExtendedSc
     }
 
     @Override
-    public BlockPos getScreenOpeningData(ServerPlayer player) {
-        return this.getBlockPos();
+    public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buf) {
+        buf.writeBlockPos(this.getBlockPos());
     }
 
     @Override

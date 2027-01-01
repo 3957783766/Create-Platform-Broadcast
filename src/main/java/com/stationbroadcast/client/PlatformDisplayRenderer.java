@@ -73,7 +73,7 @@ public class PlatformDisplayRenderer implements BlockEntityRenderer<PlatformDisp
     };
 
     private static final ResourceLocation FILL_TEXTURE =
-            ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+            new ResourceLocation("minecraft", "textures/misc/white.png");
     private static final RenderType FILL_TYPE = RenderType.textPolygonOffset(FILL_TEXTURE);
 
     private final Font font;
@@ -456,10 +456,10 @@ public class PlatformDisplayRenderer implements BlockEntityRenderer<PlatformDisp
         int r = (argb >> 16) & 255;
         int g = (argb >> 8) & 255;
         int b = argb & 255;
-        quads.addVertex(base, ix0, iy0, z).setColor(r, g, b, a).setUv(0f, 0f).setLight(ROW_LIGHT);
-        quads.addVertex(base, ix0, iy1, z).setColor(r, g, b, a).setUv(0f, 1f).setLight(ROW_LIGHT);
-        quads.addVertex(base, ix1, iy1, z).setColor(r, g, b, a).setUv(1f, 1f).setLight(ROW_LIGHT);
-        quads.addVertex(base, ix1, iy0, z).setColor(r, g, b, a).setUv(1f, 0f).setLight(ROW_LIGHT);
+        quads.vertex(base, ix0, iy0, z).color(r, g, b, a).uv(0f, 0f).uv2(ROW_LIGHT).endVertex();
+        quads.vertex(base, ix0, iy1, z).color(r, g, b, a).uv(0f, 1f).uv2(ROW_LIGHT).endVertex();
+        quads.vertex(base, ix1, iy1, z).color(r, g, b, a).uv(1f, 1f).uv2(ROW_LIGHT).endVertex();
+        quads.vertex(base, ix1, iy0, z).color(r, g, b, a).uv(1f, 0f).uv2(ROW_LIGHT).endVertex();
     }
 
     private String fitText(String text, int maxPx) {

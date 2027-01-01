@@ -1,13 +1,14 @@
 package com.stationbroadcast.block;
 
-import com.mojang.serialization.MapCodec;
 import com.stationbroadcast.compat.RailwayNavigatorCompat;
+import com.stationbroadcast.network.ModNetwork;
 import com.stationbroadcast.network.SyncSpeakerConfigS2CPayload;
 import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.server.ServerBindingManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -25,7 +26,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 public class StationSpeakerBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -33,11 +33,6 @@ public class StationSpeakerBlock extends BaseEntityBlock {
     public StationSpeakerBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(StationSpeakerBlock::new);
     }
 
     @Override
@@ -51,17 +46,17 @@ public class StationSpeakerBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    public BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
+    public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 
@@ -79,7 +74,7 @@ public class StationSpeakerBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             if (ServerBindingManager.tryHandleSpeakerUse(serverPlayer, pos.immutable())) {
                 return InteractionResult.SUCCESS;
@@ -87,10 +82,10 @@ public class StationSpeakerBlock extends BaseEntityBlock {
             if (level.getBlockEntity(pos) instanceof StationSpeakerBlockEntity speaker) {
                 serverPlayer.openMenu(speaker);
                 boolean railwayAvailable = RailwayNavigatorCompat.isActive();
-                ServerPlayNetworking.send(serverPlayer,
-                        new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), false,
+                ModNetwork.send(serverPlayer, SyncSpeakerConfigS2CPayload.ID, buf ->
+                        SyncSpeakerConfigS2CPayload.write(buf, new SyncSpeakerConfigS2CPayload(pos, speaker.getConfig(), false,
                                 railwayAvailable ? RailwayNavigatorCompat.knownStations() : java.util.List.of(),
-                                railwayAvailable));
+                                railwayAvailable)));
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

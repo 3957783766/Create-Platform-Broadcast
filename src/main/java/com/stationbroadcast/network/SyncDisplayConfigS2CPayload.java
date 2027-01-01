@@ -10,9 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
 public record SyncDisplayConfigS2CPayload(
@@ -26,17 +24,13 @@ public record SyncDisplayConfigS2CPayload(
         String resolvedStation,
         String resolvedLineFilter,
         String resolvedTrainFilter,
-        String resolvedPlatformFilter) implements CustomPacketPayload {
+        String resolvedPlatformFilter) {
 
     public static final int MAX_STATIONS = 256;
     public static final int MAX_NEARBY_SERVERS = PlatformDisplayManager.MAX_NEARBY_SERVERS;
     public static final int MAX_RESOLVED_SUMMARY_LENGTH = 256;
 
-    public static final Type<SyncDisplayConfigS2CPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, "sync_display_config"));
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, SyncDisplayConfigS2CPayload> STREAM_CODEC =
-            StreamCodec.of(SyncDisplayConfigS2CPayload::encode, SyncDisplayConfigS2CPayload::decode);
+    public static final ResourceLocation ID = new ResourceLocation(StationBroadcastMod.MOD_ID, "sync_display_config");
 
     public SyncDisplayConfigS2CPayload {
         pos = Objects.requireNonNull(pos, "pos").immutable();
@@ -84,14 +78,9 @@ public record SyncDisplayConfigS2CPayload(
         return List.copyOf(unique);
     }
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
-    }
-
-    private static void encode(RegistryFriendlyByteBuf buf, SyncDisplayConfigS2CPayload payload) {
+    public static void write(FriendlyByteBuf buf, SyncDisplayConfigS2CPayload payload) {
         buf.writeBlockPos(payload.pos());
-        PlatformDisplayConfig.STREAM_CODEC.encode(buf, payload.config());
+        PlatformDisplayConfig.encode(buf, payload.config());
         buf.writeBoolean(payload.afterSave());
         buf.writeVarInt(payload.stations().size());
         for (String station : payload.stations()) {
@@ -109,9 +98,9 @@ public record SyncDisplayConfigS2CPayload(
         buf.writeUtf(payload.resolvedPlatformFilter(), AutoSettings.MAX_FILTER_LENGTH);
     }
 
-    private static SyncDisplayConfigS2CPayload decode(RegistryFriendlyByteBuf buf) {
+    public static SyncDisplayConfigS2CPayload read(FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        PlatformDisplayConfig config = PlatformDisplayConfig.STREAM_CODEC.decode(buf);
+        PlatformDisplayConfig config = PlatformDisplayConfig.decode(buf);
         boolean afterSave = buf.readBoolean();
         int stationCount = buf.readVarInt();
         if (stationCount < 0 || stationCount > MAX_STATIONS) {

@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 public final class ModCreativeTabs {
     public static final CreativeModeTab MAIN = Registry.register(
             BuiltInRegistries.CREATIVE_MODE_TAB,
-            ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, "main"),
+            new ResourceLocation(StationBroadcastMod.MOD_ID, "main"),
             FabricItemGroup.builder()
                     .title(Component.translatable("itemGroup.stationbroadcast.main"))
                     .icon(() -> new ItemStack(ModItems.STATION_SPEAKER))

@@ -4,7 +4,7 @@ import io.netty.handler.codec.DecoderException;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
@@ -45,13 +45,13 @@ public record BoundSpeaker(ResourceLocation dimension, BlockPos pos, String grou
                 tag.getString("Group"));
     }
 
-    public void writeTo(RegistryFriendlyByteBuf buf) {
+    public void writeTo(FriendlyByteBuf buf) {
         buf.writeUtf(dimension.toString(), 256);
         buf.writeBlockPos(pos);
         buf.writeUtf(group, BroadcastServerConfig.MAX_GROUP_LENGTH);
     }
 
-    public static BoundSpeaker decode(RegistryFriendlyByteBuf buf) {
+    public static BoundSpeaker decode(FriendlyByteBuf buf) {
         String dimensionText = buf.readUtf(256);
         ResourceLocation dimension = ResourceLocation.tryParse(dimensionText);
         BlockPos pos = buf.readBlockPos();

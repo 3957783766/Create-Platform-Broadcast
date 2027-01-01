@@ -2,7 +2,7 @@ package com.stationbroadcast.config;
 
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 /**
  * One daily scheduled broadcast controlled by a broadcast server. Times use
@@ -62,14 +62,14 @@ public record BroadcastSchedule(int minutes, String text, String group, boolean 
                 tag.getBoolean("Enabled"));
     }
 
-    public void writeTo(RegistryFriendlyByteBuf buf) {
+    public void writeTo(FriendlyByteBuf buf) {
         buf.writeVarInt(minutes);
         buf.writeUtf(text, MAX_TEXT_LENGTH);
         buf.writeUtf(group, BroadcastServerConfig.MAX_GROUP_LENGTH);
         buf.writeBoolean(enabled);
     }
 
-    public static BroadcastSchedule decode(RegistryFriendlyByteBuf buf) {
+    public static BroadcastSchedule decode(FriendlyByteBuf buf) {
         int minutes = buf.readVarInt();
         if (minutes < 0 || minutes >= MINUTES_PER_DAY) {
             throw new DecoderException("Invalid schedule minutes: " + minutes);

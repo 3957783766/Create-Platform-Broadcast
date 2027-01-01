@@ -7,8 +7,7 @@ import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 /**
  * Snapshot of everything a platform display screen needs to render. It is
@@ -25,8 +24,6 @@ public record PlatformDisplayData(
     public static final PlatformDisplayData EMPTY =
             new PlatformDisplayData(List.of(), "", false, false, "");
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, PlatformDisplayData> STREAM_CODEC =
-            StreamCodec.of(PlatformDisplayData::encode, PlatformDisplayData::decode);
 
     public PlatformDisplayData {
         rows = normalizeRows(rows);
@@ -88,7 +85,7 @@ public record PlatformDisplayData(
                 tag.getString("Notice"));
     }
 
-    private static void encode(RegistryFriendlyByteBuf buf, PlatformDisplayData data) {
+    public static void encode(FriendlyByteBuf buf, PlatformDisplayData data) {
         buf.writeVarInt(data.rows.size());
         for (DisplayRow row : data.rows) {
             row.writeTo(buf);
@@ -99,7 +96,7 @@ public record PlatformDisplayData(
         buf.writeUtf(data.notice, PlatformDisplayConfig.MAX_NOTICE_LENGTH);
     }
 
-    private static PlatformDisplayData decode(RegistryFriendlyByteBuf buf) {
+    public static PlatformDisplayData decode(FriendlyByteBuf buf) {
         int count = buf.readVarInt();
         if (count < 0 || count > MAX_ROWS) {
             throw new DecoderException("Invalid display row count: " + count);

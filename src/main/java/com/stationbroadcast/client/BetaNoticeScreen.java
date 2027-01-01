@@ -19,7 +19,7 @@ public class BetaNoticeScreen extends Screen {
     public static final String CHANGELOG_URL = "https://modrinth.com/mod/create-platform-broadcast/versions";
     public static final String ISSUES_URL = "https://github.com/3957783766/Create-Platform-Broadcast/issues";
     private static final String FALLBACK_VERSION = "1.0.6-beta-2";
-    private static final ResourceLocation ICON = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation ICON = new ResourceLocation(
             StationBroadcastMod.MOD_ID, "textures/gui/beta_icon.png");
 
     private static final int PAD = 14;
@@ -144,7 +144,7 @@ public class BetaNoticeScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderBackground(guiGraphics);
         int x1 = this.panelX + this.panelW;
         int y1 = this.panelY + this.panelH;
         guiGraphics.fill(this.panelX - 2, this.panelY - 2, x1 + 2, y1 + 2, COLOR_BORDER);

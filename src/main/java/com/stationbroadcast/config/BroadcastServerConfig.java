@@ -9,8 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -34,8 +33,6 @@ public record BroadcastServerConfig(
     public static final BroadcastServerConfig DEFAULT = new BroadcastServerConfig(
             List.of(), DEFAULT_GROUP, DEFAULT_REMOTE_TEXT, "", defaultSchedules(), true);
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, BroadcastServerConfig> STREAM_CODEC =
-            StreamCodec.of(BroadcastServerConfig::encode, BroadcastServerConfig::decode);
 
     public BroadcastServerConfig {
         speakers = normalizeSpeakers(speakers);
@@ -255,7 +252,7 @@ public record BroadcastServerConfig(
                 !tag.contains("AllowNonOp") || tag.getBoolean("AllowNonOp"));
     }
 
-    private static void encode(RegistryFriendlyByteBuf buf, BroadcastServerConfig config) {
+    public static void encode(FriendlyByteBuf buf, BroadcastServerConfig config) {
         buf.writeVarInt(config.speakers().size());
         for (BoundSpeaker speaker : config.speakers()) {
             speaker.writeTo(buf);
@@ -270,7 +267,7 @@ public record BroadcastServerConfig(
         buf.writeBoolean(config.allowNonOp());
     }
 
-    private static BroadcastServerConfig decode(RegistryFriendlyByteBuf buf) {
+    public static BroadcastServerConfig decode(FriendlyByteBuf buf) {
         int speakerCount = buf.readVarInt();
         if (speakerCount < 0 || speakerCount > MAX_SPEAKERS) {
             throw new DecoderException("Invalid speaker count: " + speakerCount);

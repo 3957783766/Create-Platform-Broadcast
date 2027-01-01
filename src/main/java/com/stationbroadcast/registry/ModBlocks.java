@@ -46,6 +46,6 @@ public final class ModBlocks {
 
     private static <T extends Block> T register(String name, T block) {
         return Registry.register(BuiltInRegistries.BLOCK,
-                ResourceLocation.fromNamespaceAndPath(StationBroadcastMod.MOD_ID, name), block);
+                new ResourceLocation(StationBroadcastMod.MOD_ID, name), block);
     }
 }

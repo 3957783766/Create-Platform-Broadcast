@@ -3,8 +3,7 @@ package com.stationbroadcast.display;
 import com.stationbroadcast.config.AutoSettings;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 /**
  * One rendered departure row of a platform display screen.
@@ -96,7 +95,7 @@ public record DisplayRow(
                 Status.byName(tag.getString("Status")));
     }
 
-    public void writeTo(RegistryFriendlyByteBuf buf) {
+    public void writeTo(FriendlyByteBuf buf) {
         buf.writeUtf(train, MAX_TRAIN_LENGTH);
         buf.writeUtf(destination, MAX_DESTINATION_LENGTH);
         buf.writeUtf(platform, MAX_PLATFORM_LENGTH);
@@ -105,7 +104,7 @@ public record DisplayRow(
         buf.writeVarInt(status.ordinal());
     }
 
-    public static DisplayRow decode(RegistryFriendlyByteBuf buf) {
+    public static DisplayRow decode(FriendlyByteBuf buf) {
         String train = buf.readUtf(MAX_TRAIN_LENGTH);
         String destination = buf.readUtf(MAX_DESTINATION_LENGTH);
         String platform = buf.readUtf(MAX_PLATFORM_LENGTH);
@@ -118,6 +117,4 @@ public record DisplayRow(
         return new DisplayRow(train, destination, platform, time, delayMinutes, status);
     }
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, DisplayRow> STREAM_CODEC =
-            StreamCodec.of((buf, row) -> row.writeTo(buf), DisplayRow::decode);
 }

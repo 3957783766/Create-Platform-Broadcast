@@ -8,24 +8,26 @@ v1.0.5 新增“广播服务器”方块：可将多个喇叭绑定到命名分�
 
 v1.0.6 新增“站台显示器”方块（`stationbroadcast:platform_display`）：相邻并排的同朝向显示器会自动拼接为任意矩形大屏（最大 16×8），采用 LED 发车屏风格（黑底、红色表头、亮绿车次行、底部红色公告、橙色时钟），读取 Create Railways Navigator 后续车次显示车次、终到站、站台、状态（正在候车/正在检票/停止检票/晚点 X 分/已取消/已发车）与时间，底部显示手动公告（过长自动滚动）；只要绑定车站有车次处于“正在检票”状态，显示器即输出红石信号（15 级），停止检票或无检票车次时自动关闭；既可独立配置车站/过滤/标题/公告，也可同步广播服务器的绑定设置。显示器渲染完全使用原版文字/顶点绘制，不依赖也不打包 CRN 或 DragonLib。
 
-## Fabric 分支说明（1.21.1）
+## Fabric 分支说明（1.20.1）
 
-本分支（`fabric`）是 v1.0.6-beta-2 的 **Fabric 1.21.1 移植版**，与 `main` 上的 NeoForge 版本相互独立；NeoForge 版本（`StationBroadcastMod\Built\createplatformbroadcast-1.0.6-beta-2.jar`）保持不变。
+本分支（`fabric`）是 v1.0.6-beta-2 的 **Fabric 1.20.1 移植版**，与 `main` 上的 NeoForge 1.21.1 版本相互独立；NeoForge 版本（`StationBroadcastMod\Built\createplatformbroadcast-1.0.6-beta-2.jar`）保持不变。
 
-- 构建环境：Gradle 8.10.2（腾讯云镜像）+ Fabric Loom 1.8.13，`mappings loom.officialMojangMappings()`，Fabric Loader 0.16.14，Fabric API 0.116.19+1.21.1，Java 21。
-- 入口点：主入口 `com.stationbroadcast.StationBroadcastMod`（`ModInitializer`），客户端入口 `com.stationbroadcast.client.ClientSetup`（`ClientModInitializer`）；模组元数据为 `src/main/resources/fabric.mod.json`，访问放宽为 `stationbroadcast.accesswidener`（仅放宽 `MenuScreens.register`、`MenuScreens$ScreenConstructor`、`BlockEntityRenderers.register`、`BlockEntityType$BlockEntitySupplier`）。
+- 构建环境：Gradle 8.10.2（腾讯云镜像）+ Fabric Loom 1.8.13，`mappings loom.officialMojangMappings()`，Minecraft 1.20.1，Fabric Loader 0.16.14，Fabric API 0.92.13+1.20.1，Java 17（可用 JDK 21 运行 Gradle）。
+- 入口点：主入口 `com.stationbroadcast.StationBroadcastMod`（`ModInitializer`），客户端入口 `com.stationbroadcast.client.ClientSetup`（`ClientModInitializer`）；模组元数据为 `src/main/resources/fabric.mod.json`（`minecraft: ~1.20.1`、`java: >=17`），访问放宽为 `stationbroadcast.accesswidener`（仅放宽 `MenuScreens.register`、`MenuScreens$ScreenConstructor`、`BlockEntityRenderers.register`、`BlockEntityType$BlockEntitySupplier`）。
+- 网络：使用 1.20.1 Fabric Networking API v1 的通道方式（`ResourceLocation` 通道 + `FriendlyByteBuf`，通道名 `stationbroadcast:broadcast`、`sync_config`、`sync_server_config`、`sync_display_config`、`save_config`、`trigger`、`save_server_config`、`server_action`、`save_display_config`），服务端与客户端均在各自主线程处理收到的数据包。
 - 构建方法（在 `mc-StationBroadcast-fabric` 目录）：
 
 ```bat
 gradlew.bat build
 ```
 
-首次构建需联网（Gradle 发行版、Mojang 1.21.1、Fabric Loader/API 及映射），之后可 `gradlew.bat build --offline`；产物为 `build\libs\createplatformbroadcast-1.0.6-beta-2-fabric.jar`（不包含 `de/mrjulsen/**`、`dev/ryanhcode/**` 编译桩，也不打包 CRN / DragonLib / Create / Sable）。安装时放入 Fabric 1.21.1 实例（或服务端）的 `mods\`，并同时安装 Fabric API。
+首次构建需联网（Gradle 发行版、Mojang 1.20.1、Fabric Loader/API、映射及 LWJGL 3.3.2 运行时库），之后可 `gradlew.bat build --offline`；产物为 `build\libs\createplatformbroadcast-1.0.6-beta-2-fabric.jar`（不包含 `de/mrjulsen/**`、`dev/ryanhcode/**` 编译桩，也不打包 CRN / DragonLib / Create / Sable）。安装时放入 Fabric 1.20.1 实例（或服务端）的 `mods\`，并同时安装 Fabric API。
 
-**功能范围与限制**：Create 6.x、Create Railways Navigator 与 Sable 在 1.21.1 上均没有 Fabric 版本（Create 6 的 1.21.1 版本仅支持 NeoForge），因此 Fabric 版为独立运行版本，保留全部不依赖 Create/CRN 的功能：
+**功能范围与兼容**：Fabric 1.20.1 生态已有 Create Fabric（6.0.8.1+）与 Create Railways Navigator Fabric（0.10.2-beta+mc1.20.1-C6-Fabric，需 DragonLib 1.20.1-beta-3.0.28+ 与 Create Fabric 6.0.7+），本模组为可选集成、不强制依赖：
 
-- 可用：车站广播喇叭（手动多行文本、停顿标签、半径/音量/语速、提示音、红石触发、Windows 本地 SAPI 中文语音）、独立创造标签页与方块配方/战利品表；广播服务器（绑定/分组/扫描绑定/远程播报/每日 8 时段定时播报）；站台显示器（拼接大屏、LED 风格、标题/副标题/公告滚动、时钟日期、独立/同步广播服务器配置、界面与配置同步网络包）。
-- 不可用/自动降级：CRN 车次表与自动播报（自动页会提示未安装 CRN、无车站可选）、依赖“正在检票”车次的红石检票信号（没有 CRN 时不会输出 15 级信号）、Sable 移动子世界兼容（`RailwayNavigatorCompat` / `SableCompat` 通过 `FabricLoader.isModLoaded` 判断，保持可编译但不激活）。
+- 可用与内置：车站广播喇叭（手动多行文本、停顿标签、半径/音量/语速、提示音、红石触发、Windows 本地 SAPI 中文语音）、独立创造标签页与方块配方/战利品表；广播服务器（绑定/分组/扫描绑定/远程播报/每日 8 时段定时播报）；站台显示器（拼接大屏、LED 风格、标题/副标题/公告滚动、时钟日期、独立/同步广播服务器配置、界面与配置同步网络包、检票红石信号逻辑）。
+- Create Railways Navigator（可选）：`RailwayNavigatorCompat` 通过 `FabricLoader.isModLoaded("createrailwaysnavigator")` 启用，使用的 `de.mrjulsen.crn.api.core.*` 与 `de.mrjulsen.crn.core.timing.StopTimes` 接口已对照 CRN Fabric 0.10.2-beta+mc1.20.1-C6-Fabric 的 jar 核对一致；未安装 CRN 时车次表与自动播报自动降级为不可用（站台显示器仍可作公告屏使用；依赖“正在检票”车次的红石信号不会激活）。CRN 集成尚未在 1.20.1 游戏内实测。
+- Sable 移动子世界兼容：Sable 目前仅面向 1.21.1 Create Aeronautics，1.20.1 上无对应 Fabric 版本；`SableCompat` 通过 `FabricLoader.isModLoaded("sable")` 判断，不存在时不激活，不影响运行。
 - 网络协议版本仍为 `4`，与 NeoForge 版不互通（联机时服务端与客户端都使用 Fabric 版即可）。
 - 测试版启动提示：Fabric 版同样包含 `BetaNoticeScreen`（`ClientSetup` 通过 `ScreenEvents.AFTER_INIT` 在标题界面首次出现时弹出）；只要 `fabric.mod.json` 中的版本号包含 `beta`（当前为 `1.0.6-beta-2-fabric`），每次启动游戏都会弹出测试版提示，按 ESC 或“已知晓，继续进入”关闭；正式版版本号不含 beta 时不会弹出。
 

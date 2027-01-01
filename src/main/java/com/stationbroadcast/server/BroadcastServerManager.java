@@ -8,6 +8,7 @@ import com.stationbroadcast.config.BroadcastSchedule;
 import com.stationbroadcast.config.BroadcastServerConfig;
 import com.stationbroadcast.config.SpeakerConfig;
 import com.stationbroadcast.network.BroadcastS2CPayload;
+import com.stationbroadcast.network.ModNetwork;
 import com.stationbroadcast.network.ServerActionC2SPayload;
 import com.stationbroadcast.network.SyncServerConfigS2CPayload;
 import com.stationbroadcast.text.BroadcastScript;
@@ -326,11 +327,11 @@ public final class BroadcastServerManager {
             if (player.distanceToSqr(center) > radiusSq) {
                 continue;
             }
-            if (!ServerPlayNetworking.canSend(player, BroadcastS2CPayload.TYPE)) {
+            if (!ServerPlayNetworking.canSend(player, BroadcastS2CPayload.ID)) {
                 continue;
             }
             try {
-                ServerPlayNetworking.send(player, payload);
+                ModNetwork.send(player, BroadcastS2CPayload.ID, buf -> BroadcastS2CPayload.write(buf, payload));
                 alreadySent.add(player.getUUID());
             } catch (RuntimeException e) {
                 LOGGER.warn("Failed to send server broadcast to {}: {}",
@@ -381,13 +382,12 @@ public final class BroadcastServerManager {
         if (target == null || pos == null || server == null) {
             return;
         }
-        if (!ServerPlayNetworking.canSend(target, SyncServerConfigS2CPayload.TYPE)) {
+        if (!ServerPlayNetworking.canSend(target, SyncServerConfigS2CPayload.ID)) {
             return;
         }
         boolean bindingMode = ServerBindingManager.isPending(target, pos);
         try {
-            ServerPlayNetworking.send(target,
-                    new SyncServerConfigS2CPayload(pos, server.getConfig(), afterSave, bindingMode));
+            ModNetwork.send(target, SyncServerConfigS2CPayload.ID, buf -> SyncServerConfigS2CPayload.write(buf, new SyncServerConfigS2CPayload(pos, server.getConfig(), afterSave, bindingMode)));
         } catch (RuntimeException e) {
             LOGGER.warn("Failed to sync broadcast server config to {}: {}",
                     target.getGameProfile().getName(), e.toString());

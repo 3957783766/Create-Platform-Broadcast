@@ -13,7 +13,7 @@ v1.0.6 新增“站台显示器”方块（`stationbroadcast:platform_display`�
 本分支（`fabric`）是 v1.0.6-beta-2 的 **Fabric 1.20.1 移植版**，与 `main` 上的 NeoForge 1.21.1 版本相互独立；NeoForge 版本（`StationBroadcastMod\Built\createplatformbroadcast-1.0.6-beta-2.jar`）保持不变。
 
 - 构建环境：Gradle 8.10.2（腾讯云镜像）+ Fabric Loom 1.8.13，`mappings loom.officialMojangMappings()`，Minecraft 1.20.1，Fabric Loader 0.16.14，Fabric API 0.92.13+1.20.1，Java 17（可用 JDK 21 运行 Gradle）。
-- 入口点：主入口 `com.stationbroadcast.StationBroadcastMod`（`ModInitializer`），客户端入口 `com.stationbroadcast.client.ClientSetup`（`ClientModInitializer`）；模组元数据为 `src/main/resources/fabric.mod.json`（`minecraft: ~1.20.1`、`java: >=17`），访问放宽为 `stationbroadcast.accesswidener`（仅放宽 `MenuScreens.register`、`MenuScreens$ScreenConstructor`、`BlockEntityRenderers.register`、`BlockEntityType$BlockEntitySupplier`）。
+- 入口点：主入口 `com.stationbroadcast.StationBroadcastMod`（`ModInitializer`），客户端入口 `com.stationbroadcast.client.ClientSetup`（`ClientModInitializer`）；模组元数据为 `src/main/resources/fabric.mod.json`（`minecraft: 1.20.1`，严格只匹配 1.20.1，因为 Fabric 的 `~1.20.1` 会匹配整个 1.20.x；`java: >=17`），访问放宽为 `stationbroadcast.accesswidener`（仅放宽 `MenuScreens.register`、`MenuScreens$ScreenConstructor`、`BlockEntityRenderers.register`、`BlockEntityType$BlockEntitySupplier`）。
 - 网络：使用 1.20.1 Fabric Networking API v1 的通道方式（`ResourceLocation` 通道 + `FriendlyByteBuf`，通道名 `stationbroadcast:broadcast`、`sync_config`、`sync_server_config`、`sync_display_config`、`save_config`、`trigger`、`save_server_config`、`server_action`、`save_display_config`），服务端与客户端均在各自主线程处理收到的数据包。
 - 构建方法（在 `mc-StationBroadcast-fabric` 目录）：
 

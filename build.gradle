@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.stationbroadcast'
-version = '1.0.6-beta-2'
+version = '1.0.6-beta-3'
 
 base {
     archivesName = 'createplatformbroadcast'

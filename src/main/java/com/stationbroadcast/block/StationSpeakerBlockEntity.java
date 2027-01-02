@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvider {
     public static final int TRIGGER_COOLDOWN_TICKS = 10;
     public static final String AUTO_STATE_TAG = "AutoState";
+    public static final String SIMURAIL_AUTO_STATE_TAG = "SimurailAutoState";
 
     private SpeakerConfig config = SpeakerConfig.DEFAULT;
     private boolean lastRedstonePowered;
@@ -33,6 +34,7 @@ public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvid
     private boolean triggerUsed;
     private long lastTriggerGameTime;
     private AutoBroadcastState autoState = new AutoBroadcastState();
+    private AutoBroadcastState simurailAutoState = new AutoBroadcastState();
     private long lastAutoCheckGameTime = Long.MIN_VALUE;
 
     public StationSpeakerBlockEntity(BlockPos pos, BlockState state) {
@@ -48,6 +50,7 @@ public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvid
         SpeakerConfig sanitized = newConfig == null ? SpeakerConfig.DEFAULT : newConfig;
         if (!oldConfig.auto().boundStation().equals(sanitized.auto().boundStation())) {
             this.autoState.clear();
+            this.simurailAutoState.clear();
         }
         this.config = sanitized;
         this.setChanged();
@@ -60,6 +63,10 @@ public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvid
 
     public AutoBroadcastState getAutoState() {
         return autoState;
+    }
+
+    public AutoBroadcastState getSimurailAutoState() {
+        return simurailAutoState;
     }
 
     public long getLastAutoCheckGameTime() {
@@ -104,6 +111,7 @@ public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvid
         super.loadAdditional(tag, registries);
         this.config = SpeakerConfig.fromNbt(tag);
         this.autoState = AutoBroadcastState.fromNbt(tag, AUTO_STATE_TAG);
+        this.simurailAutoState = AutoBroadcastState.fromNbt(tag, SIMURAIL_AUTO_STATE_TAG);
         this.lastAutoCheckGameTime = Long.MIN_VALUE;
         // Re-establish the redstone baseline on the first tick after loading so
         // chunk reloads never emit a spurious broadcast.
@@ -115,6 +123,7 @@ public class StationSpeakerBlockEntity extends BlockEntity implements MenuProvid
         super.saveAdditional(tag, registries);
         this.config.writeTo(tag);
         this.autoState.writeTo(tag, AUTO_STATE_TAG);
+        this.simurailAutoState.writeTo(tag, SIMURAIL_AUTO_STATE_TAG);
     }
 
     @Override

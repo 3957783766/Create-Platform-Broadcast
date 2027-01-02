@@ -1,6 +1,6 @@
-# Create: Platform Broadcast（车站广播）v1.0.6-beta-2
+# Create: Platform Broadcast（车站广播）v1.0.6-beta-3
 
-Minecraft 1.21.1 / NeoForge 21.1.x 模组，发布名称：**Create: Platform Broadcast**，内部模组 ID：`stationbroadcast`（保持不变以兼容旧存档中的方块）。当前为 v1.0.6 的**测试版（beta-2）**。
+Minecraft 1.21.1 / NeoForge 21.1.x 模组，发布名称：**Create: Platform Broadcast**，内部模组 ID：`stationbroadcast`（保持不变以兼容旧存档中的方块）。当前为 v1.0.6 的**测试版（beta-3，仅 NeoForge 1.21.1）**。
 
 放置“车站广播喇叭”方块后，右键打开广播终端：可编辑多行中文广播文本、停顿标签、广播半径、音量、语速、提示音开关与红石触发开关。保存后配置写入方块实体 NBT；手动点击“试听/播报”或红石信号上升沿触发时，服务端计算半径内在线玩家并通过自定义网络包下发广播内容，各客户端播放提示音并调用 **Windows 本地中文语音（SAPI / System.Speech，优先 Microsoft Huihui Desktop）** 朗读。不联网、不下载任何语音模型，不使用 Hugging Face / Piper。
 
@@ -8,9 +8,12 @@ v1.0.5 新增“广播服务器”方块：可将多个喇叭绑定到命名分�
 
 v1.0.6 新增“站台显示器”方块（`stationbroadcast:platform_display`）：相邻并排的同朝向显示器会自动拼接为任意矩形大屏（最大 16×8），采用 LED 发车屏风格（黑底、红色表头、亮绿车次行、底部红色公告、橙色时钟），读取 Create Railways Navigator 后续车次显示车次、终到站、站台、状态（正在候车/正在检票/停止检票/晚点 X 分/已取消/已发车）与时间，底部显示手动公告（过长自动滚动）；只要绑定车站有车次处于“正在检票”状态，显示器即输出红石信号（15 级），停止检票或无检票车次时自动关闭；既可独立配置车站/过滤/标题/公告，也可同步广播服务器的绑定设置。显示器渲染完全使用原版文字/顶点绘制，不依赖也不打包 CRN 或 DragonLib。
 
+v1.0.6-beta-3 新增对 **Create: Simurail（模拟铁路）** 的可选兼容（仅 NeoForge 1.21.1 版本）：自动播报与站台显示器可检测停在绑定 Create 车站的模拟铁路物理转向架列车，按到达/离开事件播报到达、开始检票与停止检票，并在发车屏上列出当前在站的模拟铁路列车。
+
 ## 版本亮点
 
-- **v1.0.6-beta-2（测试版）**：新增 **站台显示器** 方块（`stationbroadcast:platform_display`）。同朝向相邻放置自动拼接为可拼接屏幕（最大宽 16、高 8、总方块数 128，非矩形布局按外接矩形定位，过大时显示“屏幕过大”）；屏幕为 LED 发车屏风格：近黑底色、红色列表头（车次 / 终到站 / 站台 / 状态 / 时间）、亮绿车次行、红色底部公告、橙色时钟与日期、状态指示点，顶部另有标题与副标题；中部为 CRN 后续车次表（显示行数 1–8 可调，按发车时间排序，实时状态：正在候车、正在检票、停止检票、晚点 X 分、已取消、已发车），底部为手动滚动公告；修复了显示器覆盖层因 JOML 矩阵行列顺序写反而导致屏幕不可见的问题（现已在安装 ImmediatelyFast / Sodium / EntityCulling 的客户端实例中验证正常显示）；右键打开单页配置界面，可切换“独立配置 / 同步广播服务器”、选择附近已加载的广播服务器、绑定车站与线路/车次/站台过滤、开关车次显示、编辑标题/副标题/公告、设置行数与非 OP 权限，并实时显示当前同步来源与过滤摘要；不打包 CRN / DragonLib（仍为可选依赖），未安装 CRN 或未绑定车站时仍可作为公告屏使用；网络协议升级为版本 4。v1.0.6-beta-2 在其基础上新增**检票红石信号**：绑定车站有车次处于“正在检票”时，整块屏幕的每个方块都会输出 15 级红石信号（`powered=true`），停止检票、车次取消/发车或没有检票车次时自动关闭（`powered=false`）。此版本为测试版，功能与 1.0.6 正式版预期相同，欢迎反馈界面与显示效果问题。另新增**测试版启动提示界面**：只要模组版本号包含 `beta`（如 `1.0.6-beta-2`），每次启动游戏进入标题界面时会弹出测试版提示（模组图标与名称、橙色“公开测试版 · v版本号”徽章、红色警告框、测试重点、Modrinth 更新日志按钮、GitHub 更新与反馈按钮、绿色“已知晓，继续进入”按钮，按 ESC 也可关闭）；正式版版本号不含 beta 时不会弹出。
+- **v1.0.6-beta-3（测试版，仅 NeoForge 1.21.1）**：新增对 **Create: Simurail（模拟铁路）** 的可选兼容（仅本 NeoForge 1.21.1 版本提供，Fabric 1.20.1 版不含此功能）。安装模拟铁路后，自动播报与站台显示器可识别模拟铁路的物理转向架列车（同一列车的多个转向架按列车组去重）：列车进入绑定车站时按模板播报到达与开始检票（可设重复间隔重复播报开始检票），离开车站时播报停止检票；模拟铁路没有时刻表，因此没有晚点/取消/提前秒数逻辑，车次名取转向架组显示名（自定义命名优先），`{车次}`/`{train}` 与 `{车站}`/`{station}` 占位符可用，线路/目的地/站台/时间占位符为空；若过滤中填写了线路或站台关键词，模拟铁路列车会被同时隐藏（车次过滤按列车名匹配）。检测方式：转向架探测优先（在转向架上设置探测距离后读取探测到的 Create 车站，按车站名匹配绑定车站），未设置探测距离时以绑定车站方块为中心 32 格内的真实世界距离判定（对 Sable 子世界中的列车按投影后的世界坐标计算）。安装模拟铁路后，广播终端与显示器界面的绑定车站列表会合并 Create 全局车站（按维度过滤、去重排序，最多 256 个），站台显示器会为当前在站的模拟铁路列车追加显示行（终到站/站台显示“—”、时间“--:--”、状态为正在检票并点亮检票红石信号），与 CRN 车次合并后按显示行数上限裁剪；自动播报状态单独保存在喇叭 NBT 的 `SimurailAutoState` 中，与 CRN 状态互不干扰。模拟铁路为可选依赖，未安装时行为与 beta-2 完全一致；网络协议保持版本 4（与 beta-2 互通，建议统一使用 beta-3）。
+- **v1.0.6-beta-2（测试版）**：（`stationbroadcast:platform_display`）。同朝向相邻放置自动拼接为可拼接屏幕（最大宽 16、高 8、总方块数 128，非矩形布局按外接矩形定位，过大时显示“屏幕过大”）；屏幕为 LED 发车屏风格：近黑底色、红色列表头（车次 / 终到站 / 站台 / 状态 / 时间）、亮绿车次行、红色底部公告、橙色时钟与日期、状态指示点，顶部另有标题与副标题；中部为 CRN 后续车次表（显示行数 1–8 可调，按发车时间排序，实时状态：正在候车、正在检票、停止检票、晚点 X 分、已取消、已发车），底部为手动滚动公告；修复了显示器覆盖层因 JOML 矩阵行列顺序写反而导致屏幕不可见的问题（现已在安装 ImmediatelyFast / Sodium / EntityCulling 的客户端实例中验证正常显示）；右键打开单页配置界面，可切换“独立配置 / 同步广播服务器”、选择附近已加载的广播服务器、绑定车站与线路/车次/站台过滤、开关车次显示、编辑标题/副标题/公告、设置行数与非 OP 权限，并实时显示当前同步来源与过滤摘要；不打包 CRN / DragonLib（仍为可选依赖），未安装 CRN 或未绑定车站时仍可作为公告屏使用；网络协议升级为版本 4。v1.0.6-beta-2 在其基础上新增**检票红石信号**：绑定车站有车次处于“正在检票”时，整块屏幕的每个方块都会输出 15 级红石信号（`powered=true`），停止检票、车次取消/发车或没有检票车次时自动关闭（`powered=false`）。此版本为测试版，功能与 1.0.6 正式版预期相同，欢迎反馈界面与显示效果问题。另新增**测试版启动提示界面**：只要模组版本号包含 `beta`（如 `1.0.6-beta-2`），每次启动游戏进入标题界面时会弹出测试版提示（模组图标与名称、橙色“公开测试版 · v版本号”徽章、红色警告框、测试重点、Modrinth 更新日志按钮、GitHub 更新与反馈按钮、绿色“已知晓，继续进入”按钮，按 ESC 也可关闭）；正式版版本号不含 beta 时不会弹出。
 - **v1.0.5**：新增 **广播服务器** 方块（`stationbroadcast:broadcast_server`），支持绑定多个喇叭并按下命名分组管理（最多 128 个绑定），支持绑定模式右键绑定/潜行右键解绑、扫描绑定 24 格内已加载喇叭、指定/移除/清空绑定；提供 **远程播报**（对目标分组内所有已加载喇叭播放统一文本，各喇叭沿用自身音量/语速/提示音/半径）与 **定时播报**（8 个每日时段，5 分钟步进，按游戏内时间到点自动播报，空白或未启用时段跳过，触发记录持久化）；网络协议升级为版本 3。
 - **v1.0.1**：新增对 **Create Aeronautics（机械动力：航空学）/ Sable** 移动子世界（飞艇、飞机等载具结构）的可选兼容。
 - **v1.0.2**：启用新名称 **Create: Platform Broadcast** 与模组图标，内部 mod id 保持 `stationbroadcast`。
@@ -39,7 +42,7 @@ StationBroadcastMod\
 │     └─ resources\            资源、语言文件、模型、材质、配方、战利品表、icon.png、mods.toml
 ├─ Assets\                     图标源文件（create-platform-broadcast-icon-v1*.png 等）
 └─ Built\
-   └─ createplatformbroadcast-1.0.6-beta-2.jar   编译产物（可直接放入 mods）
+   └─ createplatformbroadcast-1.0.6-beta-3.jar   编译产物（可直接放入 mods）
 ```
 
 ## 环境要求
@@ -50,6 +53,7 @@ StationBroadcastMod\
 - 可选：Create 6.0.x（已在服务端与 Create 6.0.10 共同启动验证）
 - 可选兼容：Create Aeronautics 1.3.x（内置依赖 Sable 2.0.x）——不安装也可正常运行本模组
 - 可选联动：Create Railways Navigator 0.10.x（测试版本 0.10.2-beta + 前置 DragonLib 3.1.1）——仅自动播报功能需要；不安装时手动广播正常，自动页会显示提示
+- 可选联动：Create: Simurail（模拟铁路）0.1.x（测试版本 0.1.11+mc1.21.1，需 Create 6.0.x 与 Sable 2.0.x）——仅自动播报与站台显示器识别模拟铁路列车需要；不安装时行为与之前版本一致
 - 构建首次运行需要联网从中国镜像下载 Gradle 8.10.2（腾讯云镜像），之后可离线重复构建；编译依赖已全部内置于 `Source\libs`，无需下载 Maven 依赖
 
 ## 构建
@@ -63,13 +67,13 @@ gradlew.bat build
 
 Git Bash 下可使用 `./gradlew build`。
 
-构建成功后会自动把 jar 复制到 `..\Built\createplatformbroadcast-1.0.6-beta-2.jar`（并清理 `Built` 中旧版本的 `stationbroadcast-*.jar` / `createplatformbroadcast-*.jar`），同时保留 `Source\build\libs\createplatformbroadcast-1.0.6-beta-2.jar`。
+构建成功后会自动把 jar 复制到 `..\Built\createplatformbroadcast-1.0.6-beta-3.jar`（并清理 `Built` 中旧版本的 `stationbroadcast-*.jar` / `createplatformbroadcast-*.jar`），同时保留 `Source\build\libs\createplatformbroadcast-1.0.6-beta-3.jar`。
 
 ## 安装到服务端与客户端
 
-1. 服务端：把 `C:\Users\Administrator\Desktop\StationBroadcastMod\Built\createplatformbroadcast-1.0.6-beta-2.jar` 复制到服务端游戏目录的 `mods\` 文件夹（如之前装有 `stationbroadcast-1.0.1.jar`、`createplatformbroadcast-1.0.2.jar`、`createplatformbroadcast-1.0.4.jar`、`createplatformbroadcast-1.0.4.1.jar`、`createplatformbroadcast-1.0.4.2.jar`、`createplatformbroadcast-1.0.5.jar` 或 `createplatformbroadcast-1.0.6.jar`，请先移除旧 jar）。
+1. 服务端：把 `C:\Users\Administrator\Desktop\StationBroadcastMod\Built\createplatformbroadcast-1.0.6-beta-3.jar` 复制到服务端游戏目录的 `mods\` 文件夹（如之前装有 `stationbroadcast-1.0.1.jar`、`createplatformbroadcast-1.0.2.jar`、`createplatformbroadcast-1.0.4.jar`、`createplatformbroadcast-1.0.4.1.jar`、`createplatformbroadcast-1.0.4.2.jar`、`createplatformbroadcast-1.0.5.jar`、`createplatformbroadcast-1.0.6.jar` 或 `createplatformbroadcast-1.0.6-beta-2.jar`，请先移除旧 jar）。
 2. 客户端：把**同一个** jar 复制到客户端启动器中该 NeoForge 1.21.1 实例的 `mods\` 文件夹（启动器通常为 `%APPDATA%\.minecraft\versions\<版本名>\mods`，第三方启动器为其对应版本目录下的 `mods`）。
-3. 服务端与客户端都需要安装 NeoForge 21.1.x 与 Java 21。若安装 Create Railways Navigator 自动播报或站台显示器车次信息，服务端和客户端都应安装 CRN 及其前置；本模组 1.0.6-beta-2 的网络协议版本为 4，联机时服务端与客户端必须使用同一版本（旧版 1.0.5 协议为 3，无法与 1.0.6 互通）。
+3. 服务端与客户端都需要安装 NeoForge 21.1.x 与 Java 21。若安装 Create Railways Navigator 自动播报或站台显示器车次信息，服务端和客户端都应安装 CRN 及其前置；本模组 1.0.6-beta-3 的网络协议版本为 4，联机时服务端与客户端必须使用同一版本（旧版 1.0.5 协议为 3，无法与 1.0.6 互通）。
 4. 启动服务端与客户端进入同一世界/服务器。单人游戏同样内置服务端逻辑，可直接测试。
 
 ## 使用方法
@@ -95,7 +99,7 @@ Git Bash 下可使用 `./gradlew build`。
 
 - **自动页**：
   - **自动播报开关**：关闭时不做任何自动查询与播报。
-  - **绑定车站**：点击按钮在 CRN 已知车站列表中循环选择（来自服务端同步的车站名）；重置为“未绑定”即停止自动播报。未安装/未激活 CRN 或没有已知车站时，页面下方会显示对应提示。
+  - **绑定车站**：点击按钮在车站列表（CRN 已知车站；安装模拟铁路后同时包含 Create 全局车站）中循环选择（来自服务端同步的车站名）；重置为“未绑定”即停止自动播报。未安装/未激活 CRN 且未安装模拟铁路，或没有已知车站时，页面下方会显示对应提示。
   - **提前开始秒数**（5–600，步进 5，默认 60）：在列车预计发车时间前多少秒开始播报“开始检票”。
   - **提前停止秒数**（0–600，步进 5，默认 10）：在发车时间前多少秒切换为“停止检票”；会自动限制不超过提前开始秒数。
   - **重复间隔**（0–300 秒，步进 5，默认 0 关闭）：在开始检票窗口内按间隔重复播报开始检票；0 表示只播一次。
@@ -122,6 +126,22 @@ Git Bash 下可使用 `./gradlew build`。
   - 服务端每 20 tick（1 秒）查询一次绑定车站的后续车次（CRN BoardQuery：从当前时间起，范围至少 20 秒且覆盖提前秒数 + 60 秒，最多 64 条，包含已取消车次）；实际发车时间优先采用实时时间，计划时间用于计算晚点分钟数（相差不足 30 秒按正点，之后四舍五入到分钟）。
   - 自动播报独立于手动冷却，立即向自动半径内在线玩家发送，不要求玩家点击或红石触发；方块所在区块需加载才会检查与播报。
 
+### 模拟铁路自动播报（v1.0.6-beta-3 起新增，仅 NeoForge 1.21.1 版）
+
+安装 **Create: Simurail（模拟铁路）**（可选）后，同一个自动播报开关与模板/过滤配置也会作用于模拟铁路列车；CRN 与模拟铁路可同时生效，状态互不干扰（模拟铁路状态单独保存在方块实体 NBT 的 `SimurailAutoState` 中）。
+
+- **识别方式**：服务端每 20 游戏刻检查一次已加载的模拟铁路物理转向架：同一列车组的多个转向架合并为一条列车记录（按转向架组去重），车次名取该组显示名（首个自定义命名的转向架优先，否则取首个转向架显示名，最长 64 字符，空名回退“列车”）。
+  - **转向架探测**：若在模拟铁路转向架上设置了探测距离并探测到 Create 车站，则按探测到的车站名与绑定车站匹配；
+  - **邻近判定（回退）**：未探测到车站时，以绑定的 Create 车站方块为中心、32 格半径判定转向架（对 Sable 子世界中的列车使用投影后的真实世界位置）；同一 Create 车站若有多个同名的 Create 车站点，任一在判定范围内即可。
+- **判定规则（无时刻表，仅事件驱动）**：
+  - 列车进入绑定车站：首次检测到停靠时播报一次“到达”（需开启过滤页的“到达播报”）与一次“开始检票”；若设置了重复间隔，在停靠期间按间隔重复播报“开始检票”（只有离开车站或消失才重置）。
+  - 列车离开绑定车站：播报一次“停止检票”。
+  - 列车在停靠状态下区块卸载或消失（未检测到离开事件）：静默关闭本次记录，不补报停止检票；再次出现时视为新的一次停靠，重新播报到达与开始检票。
+  - 模拟铁路没有时刻表、晚点、取消、线路、目的地、站台信息：提前开始/停止秒数、晚点播报与取消播报不适用；`{车次}`/`{train}`、`{车站}`/`{station}` 可用，`{线路}`、`{目的地}`、`{站台}`、`{时间}`、`{晚点}` 渲染为空字符串（模板请避免只包含空占位符）。
+  - 过滤：`车次过滤` 按列车名做不区分大小写的包含匹配；`线路过滤` 与 `站台过滤` 若填写了任何关键词，由于模拟铁路列车没有线路/站台信息，会被隐藏（与站台显示器行为一致）。
+  - 自动播报半径/音量/语速沿用自动页设置；状态条目在 600 秒（12000 游戏刻）未见后自动清理。
+- 绑定的车站列表在安装模拟铁路后会自动合并 Create 全局车站（来自 Create 铁路网络，按玩家所在维度过滤、去重排序，最多 256 个），未安装 CRN 但安装了模拟铁路时车站列表也能正常选择。
+
 ### 广播服务器与定时播报（v1.0.5 起新增）
 
 1. 获取方块：创造模式独立标签页 **“平台广播”** 中有“广播服务器”；也可用 `/give @s stationbroadcast:broadcast_server`，或按配方合成：铁锭/红石/钻石按“铁 红 铁 / 红 钻 红 / 铁 红 铁”摆放。
@@ -141,7 +161,7 @@ Git Bash 下可使用 `./gradlew build`。
 2. 放置与拼接：把同朝向的显示器相邻放置（左右或上下），它们会自动连接成一块大屏；任意矩形或不规则形状均按外接矩形定位（缺失方块处留空，不影响整屏排版），最大支持宽 16 × 高 8、共 128 块；超出限制时屏幕中央显示“屏幕过大”。屏幕朝向由放置时玩家面对的方向决定，可用扳手/命令调整。
 3. 屏幕内容（面向屏幕正面观看时，LED 发车屏配色）：
    - 整体：近黑色底板；上方为标题栏，左侧中文标题（默认“列车到发信息”）与英文副标题（默认“PLATFORM DEPARTURE”，橙色系），右侧为橙色游戏内时钟/日期与状态指示点（绿色=车次可用、黄色=未检测到 CRN、青色/琥珀色=仅公告模式）。
-   - 中部车次表：表头为**红色**文字，列依次为 **车次 / 终到站 / 站台 / 状态 / 时间**；车次行主体为**亮绿色**文字，显示绑定车站的 CRN 后续车次，车次取 CRN 列车名（缺省时用线路名），状态根据当前时间实时计算：正在候车（绿）、正在检票（绿）、停止检票（红）、晚点 X 分（黄）、已取消（红）、已发车（灰）；已发车车次保留 200 游戏刻（10 秒）后移除；按发车时间排序，显示行数可在界面中设置 1–8 行。
+   - 中部车次表：表头为**红色**文字，列依次为 **车次 / 终到站 / 站台 / 状态 / 时间**；车次行主体为**亮绿色**文字，显示绑定车站的 CRN 后续车次，车次取 CRN 列车名（缺省时用线路名），状态根据当前时间实时计算：正在候车（绿）、正在检票（绿）、停止检票（红）、晚点 X 分（黄）、已取消（红）、已发车（灰）；已发车车次保留 200 游戏刻（10 秒）后移除；按发车时间排序，显示行数可在界面中设置 1–8 行。安装模拟铁路后，当前停靠在绑定车站的模拟铁路列车会以追加行的形式显示（车次为转向架组显示名，终到站/站台显示“—”，时间显示“--:--”，状态固定为“正在检票”，按名称排序；若填写了线路或站台过滤则不显示），与 CRN 车次合并后按显示行数上限裁剪（CRN 车次在前）。
    - 底部滚动公告：**红色**文字，手动公告文字放得下时居中静态显示，过长时从右向左循环滚动；未安装 CRN 或未绑定车站时仍会显示公告，车次区域显示对应提示。
    - 显示器渲染只使用原版 `Font` / `RenderType.text` 与顶点矩形绘制，**不打包** CRN 或 DragonLib，不需要安装额外前置即可显示公告屏；CRN 仅用于读取车次数据（可选）。
 4. 右键打开“站台显示器”单页配置界面（操作距离 64 格，默认允许非 OP 操作），包含：
@@ -149,8 +169,8 @@ Git Bash 下可使用 `./gradlew build`。
    - **绑定车站 / 显示 CRN 车次开关 / 线路过滤 / 车次过滤 / 站台过滤 / 显示行数**：仅在独立配置时生效；同步模式下这些值改用广播服务器首个已绑定且设置了自动车站的喇叭的自动配置（车站、线路/车次/站台过滤、公告留空时改用服务器的远程播报文字）。若绑定的广播服务器未加载或超出范围，会回退到独立配置并在界面显示提示。
    - **标题 / 副标题 / 底部滚动公告**：所有模式均可编辑；标题留空会恢复默认“列车到发信息”，公告最长 200 字符。
    - 界面顶部显示当前同步来源摘要，底部显示“保存 / 关闭”；保存后会立即同步到整块屏幕及附近正在查看该屏幕的玩家。配置与渲染数据保存在方块实体 NBT 的 `DisplayConfig` / `DisplayData` 中，并随拼接关系同步写入组内所有方块；破坏任意一块会重新计算屏幕布局与新的主方块。
-5. CRN 车次数据每 40 游戏刻（2 秒）在主方块刷新一次并分发到组内所有方块；屏幕过大、CRN 不可用或车站未绑定时不会报错，只显示对应本地化提示。
-6. 红石信号输出（v1.0.6-beta-2 起）：当绑定车站的显示车次中任意一行处于“正在检票”（CRN 标记为当前停靠、或距发车 60 秒至 10 秒之间且未晚点/取消）时，整块屏幕的**每一个方块**都会作为红石信号源输出 15 级信号（方块状态 `powered=true`），可在屏幕任意一块旁边直接接红石粉、红石灯、活塞、铁门等；所有车次都离开检票状态（进入“停止检票 / 已发车 / 已取消”，或没有车次）后信号自动关闭（`powered=false`）。同步广播服务器模式下按解析后的车站与过滤判断；关闭“显示 CRN 车次”、未绑定车站或未安装 CRN 时信号始终为关闭。
+5. 车次数据（CRN 车次与模拟铁路在站列车）每 40 游戏刻（2 秒）在主方块刷新一次并分发到组内所有方块；屏幕过大、CRN 与模拟铁路均不可用或车站未绑定时不会报错，只显示对应本地化提示。
+6. 红石信号输出（v1.0.6-beta-2 起，v1.0.6-beta-3 起包含模拟铁路）：当绑定车站的显示车次中任意一行处于“正在检票”（CRN 标记为当前停靠、或距发车 60 秒至 10 秒之间且未晚点/取消，或当前有模拟铁路列车停靠并被显示）时，整块屏幕的**每一个方块**都会作为红石信号源输出 15 级信号（方块状态 `powered=true`），可在屏幕任意一块旁边直接接红石粉、红石灯、活塞、铁门等；所有车次都离开检票状态（进入“停止检票 / 已发车 / 已取消”，或没有车次且没有模拟铁路列车停靠）后信号自动关闭（`powered=false`）。同步广播服务器模式下按解析后的车站与过滤判断；关闭“显示 CRN 车次”、未绑定车站、或 CRN 与模拟铁路均未安装时信号始终为关闭。
 
 ## 与 Create Aeronautics / Sable 的兼容
 
@@ -169,8 +189,18 @@ Git Bash 下可使用 `./gradlew build`。
 - 使用 CRN 0.10.2-beta 的公开 API：`RailwayBackendApi.isActive/getCurrentTime/getKnownStations/getBoard`、`BoardQuery`、`BoardEntry`、`StopTimes`、`StopVisitState`、`StationRef`、`LineRef`；对应签名已通过 `javap` 对照真实 CRN jar 字节码并编写编译期桩类验证。
 - 已验证组合：NeoForge 21.1.268 + Create 6.0.10 + Create Aeronautics bundled 1.3.3 + Sable 2.0.7 + Create Railways Navigator 0.10.2-beta + DragonLib 3.1.1 专用服务端启动成功，无本模组或 CRN 相关报错；安装 CRN 与不安装 CRN 均可正常启动。
 
+## 与 Create: Simurail（模拟铁路）的兼容（v1.0.6-beta-3 起，仅 NeoForge 1.21.1 版）
+
+- 仅 NeoForge 1.21.1 版本提供（Fabric 1.20.1 版本不含此功能）。
+- 本模组对模拟铁路与 Create 是**可选依赖**（`neoforge.mods.toml` 中声明 optional，modId `simurail` 与 `create`，排序 AFTER），未安装时与 beta-2 行为一致，不会加载任何模拟铁路或 Create 类。
+- 所有模拟铁路 / Create 调用集中在 `com.stationbroadcast.compat.SimurailCompat.Impl` 内部类中，并通过运行时 `ModList.get().isLoaded("simurail") && ModList.get().isLoaded("create")` 判断；异常会被捕获并只记录一次警告（`Create: Simurail integration unavailable: ...`），不会导致游戏崩溃。`RailwaySupport` 统一判断铁路功能是否可用（CRN 已激活或模拟铁路可用）并合并两边的车站列表。
+- 使用模拟铁路 0.1.11+mc1.21.1 与 Create 6.0.10 的公开 API：`PhysicsBogeyBlockEntity.LOADED_BOGEYS/getGroup/getAxle/getDisplayName/getBlockPos/getLevel/isRemoved`、`PhysicsBogeyGroup.bogeys/displayName/getFirst/getLast`、`PhysicsBogeyAxle.getProbeData`、`PhysicsBogeyProbeData.getPoints`、`PhysicsBogeyProbeData.StationData.name`、`Create.RAILWAYS`、`GlobalRailwayManager.trackNetworks/sided`、`TrackGraph.getPoints(EdgePointType.STATION)`、`GlobalStation.name/blockEntityDimension/blockEntityPos`，以及 Sable 2.0.7 的 `Sable.HELPER.projectOutOfSubLevel/getContaining` 与 `SubLevel.getUniqueId`；对应签名已通过 `javap` 对照真实模拟铁路 / Create / Sable jar 字节码并编写编译期桩类验证。
+- 列车标识使用子世界 UUID + 首个转向架绘图坐标（不在子世界时使用维度 + 坐标），并随转向架组去重；同一方块实体只保留一份 `SimurailAutoState`，独立于 CRN 的 `AutoState`（两者使用不同的时间基准：CRN 世界时间与游戏刻），避免互相清理。
+- 未安装模拟铁路（或仅客户端安装而服务端未安装）时，自动播报与显示器不会显示模拟铁路列车，也不会报错。
+
 ## 版本更新
 
+- **v1.0.6-beta-3（测试版，仅 NeoForge 1.21.1）**：新增对 **Create: Simurail（模拟铁路）** 的可选兼容。自动播报：新增纯逻辑引擎 `SimurailAutoEngine` 与状态记录 `SimurailAutoState`（喇叭 NBT 独立标签），列车进入绑定车站播报到达/开始检票（支持重复间隔）、离开播报停止检票、停靠中消失静默关闭；检测集中在 `SimurailCompat`（转向架探测 + 绑定 Create 车站 32 格邻近回退，Sable 子世界投影后计算世界坐标）。站台显示器：新增 `PlatformDisplayLogic.buildSimurailRows`，为当前在站的模拟铁路列车追加显示行（BOARDING 状态，占位“—”/“--:--”），并点亮检票红石信号；与 CRN 车次合并后按行数上限裁剪。车站列表（广播终端与显示器界面）：`RailwaySupport.knownStations` 合并 CRN 已知车站与 Create 全局车站（按维度过滤）。`neoforge.mods.toml` 新增可选依赖 `create`/`simurail` 并更新描述；网络协议保持版本 4。修复编译期桩 `PhysicsBogeyProbeData.StationData` 字段被 javac 常量内联导致探测车站名恒为空串的问题（改为无初始值字段并核对字节码为真实 `getfield`）。
 - **v1.0.6-beta-2（测试版）**：在 v1.0.6-beta-1 内容基础上，为站台显示器新增**检票红石信号输出**：绑定车站的显示车次中出现“正在检票”行时，整块屏幕的每个方块输出 15 级红石信号（方块状态 `powered=true`），所有车次停止检票、发车、取消或没有检票车次后自动关闭（`powered=false`）；`blockstates/platform_display.json` 补齐 `powered=true/false` 变体；信号判定逻辑 `PlatformDisplayLogic.hasBoarding` 加入单元测试。同时修复站台显示器“屏幕一大就暴露后面”的渲染问题：屏幕底面、表头、列头、行面板与滚动条底色由半透明改为不透明，避免方块自身的木框/灯条贴图透出；所有填充改用带多边形偏移的渲染层（`RenderType.textPolygonOffset`）并把屏幕平面从方块正面外移 0.02 格、拉开背景/面板/分隔线/文字层次间距，消除大屏时的深度冲突。单元测试 688 项断言全部通过；服务端烟雾测试结果与修复前一致；在含 Sodium / ImmediatelyFast / EntityCulling 的测试客户端中用 8×4（32 块）大屏实测，整屏为干净的不透明 LED 面板，不再透出方块模型。另修复大屏时屏幕透出后方方块模型纹理的问题：底色与面板改为不透明（原半透明底色会透出木框/灯条贴图），覆盖层改用带多边形偏移的文字渲染层并加大屏幕离面距离与层次间距，8×4 大屏不再暴露方块贴图。
 - **v1.0.6-beta-1（测试版，LED 风格）**：新增“站台显示器”方块（`stationbroadcast:platform_display`，配方为铁锭/红石/玻璃：`铁 红 铁 / 红 玻 红 / 铁 红 铁`）。同朝向相邻显示器自动拼接为大屏（最大 16×8、128 块，超出显示“屏幕过大”），采用 LED 发车屏风格（近黑底、红表头“车次/终到站/站台/状态/时间”、亮绿车次行、红公告、橙时钟）；显示 CRN 后续车次表（1–8 行可调，实时状态含候车/检票/停检/晚点/取消/发车）与底部滚动公告，顶部含标题/副标题/时钟/日期/状态点；支持“独立配置”与“同步广播服务器绑定”两种数据来源，单页 GUI 可配置车站、过滤、行数、标题、副标题、公告、权限并显示同步摘要；修复显示器覆盖层因 JOML 矩阵行列顺序写反而不可见的问题；新增网络负载 `sync_display_config`（S2C）与 `save_display_config`（C2S），协议版本升级为 4；未安装 CRN 时仍可作为公告屏使用；不打包 CRN / DragonLib。
 - **v1.0.5**：新增“广播服务器”方块（`stationbroadcast:broadcast_server`，配方为铁锭/红石/钻石：`铁 红 铁 / 红 钻 红 / 铁 红 铁`），支持最多 128 个喇叭绑定与命名分组（默认分组“默认”，大小写不敏感）、绑定模式（关闭界面后右键喇叭绑定/潜行右键解绑，10 分钟有效）、扫描并绑定 24 格内已加载喇叭、选择/改组/解绑/清空；新增“远程播报”页（按目标分组或全部，通过所有已加载的绑定喇叭播放统一文本，或触发各喇叭原配置，各喇叭使用自身音量/语速/提示音/半径）与“定时播报”页（8 个每日时段，5 分钟步进，按游戏内时间到点播报，触发记录持久化）；网络协议升级为版本 3。修复新版本静态初始化顺序导致的 `SpeakerConfig.DEFAULT.auto` 为空问题（放置/同步默认喇叭时写入 NBT 触发 `NullPointerException`）。
@@ -199,19 +229,22 @@ Git Bash 下可使用 `./gradlew build`。
 
 ## 网络与数据
 
-- 配置保存在方块实体 NBT：手动配置键为 `Text`、`Radius`、`Volume`、`Speed`、`PlayStart`、`PlayEnd`、`RedstoneEnabled`、`AllowNonOp`；自动配置保存在 `Auto` 复合标签中；各车次的播报状态保存在 `AutoState` 列表中（最多保留 512 条，超过 600 秒未见自动清理）。广播服务器配置保存在 `ServerConfig` 中（`Speakers` 绑定列表、`BindGroup`、`RemoteText`、`RemoteGroup`、`Schedules` 8 个每日时段、`AllowNonOp`），定时触发记录保存在 `ServerState` 的 `LastDays` 中。站台显示器配置保存在 `DisplayConfig`（`ShowTrains`、`LinkServer`、`ServerPos`、`BoundStation`、`LineFilter`、`TrainFilter`、`PlatformFilter`、`Title`、`Subtitle`、`Notice`、`MaxRows`、`AllowNonOp`），渲染数据保存在 `DisplayData`（`Rows`、`StationName`、`RailwayAvailable`、`Oversized`、`Notice`），拼接信息保存在 `GroupWidth`、`GroupHeight`、`Col`、`Row`、`IsLeader`、`HasConfig`。重新加载世界/区块后保留；破坏方块会正常掉落自身。
+- 配置保存在方块实体 NBT：手动配置键为 `Text`、`Radius`、`Volume`、`Speed`、`PlayStart`、`PlayEnd`、`RedstoneEnabled`、`AllowNonOp`；自动配置保存在 `Auto` 复合标签中；各车次的播报状态保存在 `AutoState` 列表中（最多保留 512 条，超过 600 秒未见自动清理），模拟铁路列车的播报状态单独保存在 `SimurailAutoState` 列表中（同样最多 512 条、600 秒未见清理，键前缀为 `simurail:`）。广播服务器配置保存在 `ServerConfig` 中（`Speakers` 绑定列表、`BindGroup`、`RemoteText`、`RemoteGroup`、`Schedules` 8 个每日时段、`AllowNonOp`），定时触发记录保存在 `ServerState` 的 `LastDays` 中。站台显示器配置保存在 `DisplayConfig`（`ShowTrains`、`LinkServer`、`ServerPos`、`BoundStation`、`LineFilter`、`TrainFilter`、`PlatformFilter`、`Title`、`Subtitle`、`Notice`、`MaxRows`、`AllowNonOp`），渲染数据保存在 `DisplayData`（`Rows`、`StationName`、`RailwayAvailable`、`Oversized`、`Notice`），拼接信息保存在 `GroupWidth`、`GroupHeight`、`Col`、`Row`、`IsLeader`、`HasConfig`。重新加载世界/区块后保留；破坏方块会正常掉落自身。
 - 网络负载（NeoForge Payload）：`broadcast`、`sync_config`（S2C，包含普通喇叭配置、车站列表与 CRN 可用状态）、`save_config`、`trigger`（C2S）、`sync_server_config`（S2C，广播服务器配置与绑定模式状态）、`save_server_config`、`server_action`（C2S，绑定模式开关/扫描绑定/远程播报/触发原配置）、`sync_display_config`（S2C，站台显示器配置、车站列表、CRN 可用状态、附近广播服务器、同步来源与解析出的车站/过滤）、`save_display_config`（C2S），注册于 `ModNetwork`，协议版本常量 `PROTOCOL_VERSION = "4"`。
 - 广播文本最长 512 字符（远程播报文本同为 512 字符），服务端与客户端均做清洗；停顿单次上限 30 秒、总停顿上限 120 秒。自动模板最长 256 字符，过滤文本最长 128 字符，绑定车站最长 256 字符；同步的车站列表最多 256 个。定时播报文本最长 256 字符，分组名称最长 24 字符，广播服务器最多绑定 128 个喇叭。站台显示器标题/副标题最长 48 字符、公告最长 200 字符、显示行数 1–8；附近广播服务器列表最多 16 个、每个屏幕拼接组最多 256 块（可视上限 16×8 / 128 块）。
 
 ## 测试记录（本机完成）
 
-- `gradlew.bat build --offline` 构建成功；`Built` 中仅保留 `createplatformbroadcast-1.0.6-beta-2.jar`（424,232 字节，SHA-256 `e0e2d1c0984146c71757096029a4432d701ebbf80c189ad2dfb2a52c3da0b5bf`），jar 内包含 `icon.png`、`ModCreativeTabs`、广播服务器、站台显示器方块/方块实体/界面/渲染器/网络包与自动播报、CRN 兼容类、测试版启动提示界面（`BetaNoticeScreen`、`textures/gui/beta_icon.png`、`gui.stationbroadcast.beta.*` 语言键），`mods.toml` 版本为 `1.0.6-beta-2`，未打包任何编译桩类（`mrjulsen`、`CreativeModeTab`、`ArtifactVersion` 等均不存在于 jar），也未打包 CRN / DragonLib。
-- 自动化单元测试共 688 项断言全部通过：
+- `gradlew.bat build --offline` 构建成功；`Built` 中仅保留 `createplatformbroadcast-1.0.6-beta-3.jar`（438,281 字节，SHA-256 `0b5306f97d15b5cb15f0ac15bbdb617e7da81fa19179b02df14756bef9202a97`），jar 内包含 `icon.png`、`ModCreativeTabs`、广播服务器、站台显示器方块/方块实体/界面/渲染器/网络包与自动播报、CRN 兼容类、模拟铁路兼容类（`SimurailCompat`、`RailwaySupport`、`SimurailAutoEngine`、`SimurailTrainPresence`）、测试版启动提示界面（`BetaNoticeScreen`、`textures/gui/beta_icon.png`、`gui.stationbroadcast.beta.*` 语言键），`mods.toml` 版本为 `1.0.6-beta-3` 并新增可选依赖 `create`/`simurail`，未打包任何编译桩类（`crystaelix`、`simibubi`、`mrjulsen`、`CreativeModeTab`、`ArtifactVersion` 等均不存在于 jar），也未打包 CRN / DragonLib / Create / Simurail。
+- 自动化单元测试共 787 项断言全部通过：
+  - 模拟铁路测试（`SimurailTest`）99 项：`SimurailAutoEngine` 进入车站（ARRIVAL+START 顺序、模板占位符 `{车次}`/`{车站}`、半径/音量/语速取自自动配置）、停靠期间不重复播报、按重复间隔重复 START（边界 1599/1600 刻）、离开播报 STOP 且只播一次、再次进入视为新停靠、禁用/null/空列表/空键保护、车次过滤（命中/不命中/多关键词）、线路或站台过滤非空时隐藏模拟铁路列车、关闭到达播报只播 START、停靠中消失静默关闭且再次出现重新播报、多列车与重复项去重、状态 12000 刻清理、`SimurailAutoState` NBT 往返重载后不重复播报且离站仍能播报、不干扰 CRN 风格状态键；`PlatformDisplayLogic.buildSimurailRows` 占位值（`—`/`--:--`/延迟 0/BOARDING）、`hasBoarding`、车次过滤、线路/站台过滤隐藏、空名回退“列车”、null 忽略、行数上下钳制、不区分大小写排序。
   - 初始化顺序回归测试（`InitOrderTest`）20 项：在全新 JVM 中先触碰 `BroadcastSchedule` / `BroadcastServerConfig`，再验证 `AutoSettings` 数值校验、`SpeakerConfig.DEFAULT.auto()`、NBT 写入与读取、网络编解码往返均非空且保持默认值（用于防止 v1.0.5 测试版出现的静态初始化循环空指针再次发生）。
   - 自动播报测试（`AutoTest`）190 项：占位符渲染与回退、时间格式、晚点计算与追加规则、过滤分隔符/大小写/仅分隔符、模板与过滤清洗/截断、开始/停止/重复/取消/到达窗口边界、状态持久化 NBT、状态清理与 512 条上限、默认配置与范围钳制、循环列车跨周期状态键（同车次下一圈重新播报、同一圈晚点不重复、忽略旧格式状态键）等。
   - 核心测试（`TestMain`）91 项：广播脚本停顿解析、配置默认值/半径/音量/语速钳制/文本清洗/NBT 读写、提示音波形时长与格式、TTS 语速映射等。
   - 广播服务器测试（`ServerTest`）167 项：`BoundSpeaker` 默认值/清洗/NBT/非法条目、`BroadcastSchedule` 5 分钟吸附/文本上限/NBT、`BroadcastServerConfig` 默认值/去重/128 上限/分组查询（大小写不敏感）/NBT/旧数据兼容/`allowNonOp`、定时器时间换算/每日时间与 `dayTime` 换算/跨天触发序号/到期窗口/5 分钟吸附边界，以及配置/动作/同步负载的编解码与恶意/损坏数据校验。
   - 站台显示器测试（`DisplayTest`）220 项：`PlatformDisplayConfig` 默认值/字符串清洗/标题回退/长度与行数钳制/`with*`/NBT 往返与缺省兼容/编解码及非法行数拒绝；`DisplayRow` 空值占位/截断/延迟钳制/各状态编解码与非法状态/延迟拒绝；`PlatformDisplayData` 行数归一化（最多 8、跳过 null）/NBT/编解码及非法行数拒绝；`PlatformDisplayLogic` 状态窗口边界（候车/检票/停检/晚点/取消/发车/宽限）/过滤/排序/行数上限/占位与颜色/检票红石判定 `hasBoarding`（null、空行、仅候车、停检、晚点、取消、发车均关闭，任意一行为正在检票即开启）；`PlatformDisplayShape` 单块、3×2、四个朝向、缺失左上角的不规则 L 形、孔洞与 16×8 / 16 宽 / 8 高 / 超限判定。
+- 1.0.6-beta-3 模拟铁路兼容验证（按用户要求未启动游戏）：通过 `javap` 对照真实 `simurail-0.1.11+mc1.21.1.jar`、`create-1.21.1-6.0.10.jar`、`sable-neoforge-1.21.1-2.0.7.jar` 字节码，逐项核对 `SimurailCompat$Impl` / `SableCompat$Impl` 对外部类成员的字段/方法描述符均与真实 jar 一致（`PhysicsBogeyBlockEntity.LOADED_BOGEYS/getGroup/getAxle/getDisplayName/getBlockPos/getLevel/isRemoved`、`PhysicsBogeyGroup.bogeys/displayName/getFirst`、`PhysicsBogeyAxle.getProbeData`、`PhysicsBogeyProbeData.getPoints`、`PhysicsBogeyProbeData$StationData.name` 与 `instanceof`、`Create.RAILWAYS`、`GlobalRailwayManager.trackNetworks/sided`、`EdgePointType.STATION`、`GlobalStation.name/blockEntityDimension/blockEntityPos`、`SubLevel.getUniqueId`、`ActiveSableCompanion.projectOutOfSubLevel/getContaining`）；期间发现并修复编译期桩字段常量被 javac 内联的问题（原桩把 `StationData.name` 初始化为 `""`，会导致探测车站名恒为空串、匹配永远失败），改为无初始值字段后复查字节码为真实 `getfield PhysicsBogeyProbeData$StationData.name:Ljava/lang/String;`。
+- 1.0.6-beta-3 专用服务端启动测试（NeoForge 21.1.268 + Create 6.0.10 + Create Aeronautics bundled 1.3.3 + Sable 2.0.7 + Create Railways Navigator 0.10.2-beta + DragonLib 3.1.1，未安装模拟铁路）：模组列表显示 `Create: Platform Broadcast 1.0.6-beta-3 (stationbroadcast)`；放置 `station_speaker` 后用 `data merge` 写入带模拟铁路模板的自动配置（`Enabled=1b`、`BoundStation="TestStation"`、`AnnounceArrival=1b`、`RepeatIntervalSeconds=0`、`Radius=64`、`Volume=55`、`{train}`/`{station}` 模板），`data get block` 确认完整保存；放置 2 块 `platform_display` 并配置后 `DisplayData` 正常刷新（`RailwayAvailable=1b`，因本测试服装有 CRN），`SimurailAutoState` 在未检测到模拟铁路列车时不存在；广播服务器同步模式下 `DisplayData.Notice` 正常回退为远程文本；服务器正常停止，退出码 0，无本模组异常。该环境同时验证了未安装模拟铁路时的保护路径（`ModList.get().isLoaded("simurail")` 为假，不加载任何模拟铁路类）。
 - 1.0.6-beta-2 专用服务端启动测试（NeoForge 21.1.268 + Create 6.0.10 + Create Aeronautics bundled 1.3.3 + Sable 2.0.7 + Create Railways Navigator 0.10.2-beta + DragonLib 3.1.1，复用 1.0.6-beta-1 时创建的测试世界，`forceload` 区块保持加载）：模组列表显示 `Create: Platform Broadcast 1.0.6-beta-2 (stationbroadcast)`；2×2 拼接的 4 块 `platform_display[facing=north]` 升级后 `GroupWidth=2`、`GroupHeight=2`、`Col/Row=0/1`、`IsLeader`、`HasConfig`、`DisplayConfig` 与 `DisplayData` 保持正常；`execute if block ... stationbroadcast:platform_display[powered=false]` 确认新增的 `powered` 方块状态存在且无检票车次时默认关闭；同步广播服务器模式下 `LinkServer=1b`、`DisplayData.Notice` 回退为 `Server remote notice`；服务器正常停止，退出码 0，无本模组异常。渲染修复后（不透明底色 + 多边形偏移 + 外移平面）以同一 jar 重跑该服务端烟雾测试，命令输出与修复前逐条一致，服务器正常停止，退出码 0，无本模组异常。
 - 1.0.6-beta-2 客户端 8×4 大屏显示验证（Sodium 0.8.15 + ImmediatelyFast 1.6.16 + EntityCulling 1.12.3 + Sable 2.0.7 + Create 6.0.10 + CRN 0.10.2-beta + DragonLib 3.1.2 的 NeoForge 1.21.1 客户端实例）：在已有 8×4（32 块）`platform_display` 大屏前以第一人称直视截图，整屏为纯黑不透明 LED 面板，标题“列车到发信息 PLATFORM DEPARTURE”、橙色时钟、红色表头分隔线、列头、绿色车次行、行分隔线、底部红色滚动公告均正常显示，木框/青色灯条等方块贴图不再透出。
 - 1.0.6-beta-2 测试版启动提示验证：版本号含 `beta`（`1.0.6-beta-2`）时，每次启动游戏首次出现标题界面会弹出 `BetaNoticeScreen`（NeoForge 在 `ClientSetup` 中以 `ScreenEvent.Init.Post` 监听 `TitleScreen`，每次 JVM 启动仅弹一次；`Minecraft.execute` 延迟切换，ESC 或“已知晓，继续进入”返回标题界面；Modrinth 更新日志与 GitHub Issues 按钮通过 `Util.getPlatform().openUri` 打开）；已核对编译产物包含 `BetaNoticeScreen` 字节码、`textures/gui/beta_icon.png` 与两份语言文件各 9 条 `gui.stationbroadcast.beta.*` 键，688 项单元断言全部通过，构建成功；按用户要求未实际启动客户端进行画面验证。
@@ -220,27 +253,28 @@ Git Bash 下可使用 `./gradlew build`。
 - 1.0.5 专用服务端启动测试记录（NeoForge 21.1.268 + Create 6.0.10 + Create Aeronautics bundled 1.3.3 + Sable 2.0.7 + Create Railways Navigator 0.10.2-beta + DragonLib 3.1.1）：模组列表显示 `Create: Platform Broadcast 1.0.5 (stationbroadcast)`，CRN 后端正常启动；放置默认 `stationbroadcast:station_speaker` 后 `data get block` 正常输出包含完整默认 `Auto` 的配置（验证空指针修复）；放置 `broadcast_server` 并写入绑定喇叭（分组 `站台A`）和每日 06:00 的 `Schedules` 后，`data get block` 确认 `ServerConfig`（`Speakers`、`BindGroup`、`RemoteText`、`RemoteGroup`、`Schedules`、`AllowNonOp`）完整保存，执行 `time set 24000` 后日志出现 `Scheduled broadcast #1 fired ... time=06:00 ... matched=1, activeSpeakers=1`，服务器正常停止退出码 0。未安装 CRN 的旧组合（1.0.2 测试记录）也验证过不安装 CRN 时可正常启动。
 - 历史版本验证记录：v1.0.4.2 自动页点击修复通过反编译 `MultiLineEditBox.mouseClicked` 与子类 `PageMultiLineEditBox` 字节码核对；v1.0.4.1 创造物品栏崩溃修复通过对照 `CreativeModeTab.Output` 接口定义与 `ModCreativeTabs` 字节码（`invokeinterface`）核对；两项修复均保留至 1.0.5。
 - 无 Sable / 无 CRN 兼容：CRN 调用隔离在嵌套类中，未安装时不加载；`ModList.get().isLoaded` 保护下不会出现类缺失。
-- 说明：站台显示器已在真实图形客户端中人工验证渲染效果（见上方客户端显示验证记录）；配置界面各项点击、独立/同步模式切换与 CRN 实时车次读取的逐项交互仍建议进入游戏后按需确认：放置显示器并拼接屏幕、右键打开界面绑定车站、确认表中出现 CRN 后续车次与状态变化。服务端拼接、配置同步、数据刷新与远程公告回退已通过专用服务端命令验证。
+- 说明：站台显示器已在真实图形客户端中人工验证渲染效果（见上方客户端显示验证记录）；配置界面各项点击、独立/同步模式切换与 CRN 实时车次读取的逐项交互仍建议进入游戏后按需确认：放置显示器并拼接屏幕、右键打开界面绑定车站、确认表中出现 CRN 后续车次与状态变化。服务端拼接、配置同步、数据刷新与远程公告回退已通过专用服务端命令验证。模拟铁路兼容按用户要求未在游戏中实测（未启动客户端/服务端模拟铁路场景），已通过真实 jar 字节码签名核对与 99 项纯逻辑单元测试验证；首次进游戏建议用一辆模拟铁路列车停靠 Create 车站，确认自动播报与显示器行、红石信号。
 
 ## 常见问题
 
 - 客户端没有声音：确认客户端运行在 Windows；检查 `logs/latest.log` 是否有 `VOICE=`；确认客户端游戏音量未静音；服务器不会代替客户端发声。
 - 玩家收不到广播：只有半径内的在线玩家会收到；确认玩家在半径内且未屏蔽模组网络通道。手动与自动播报使用各自独立的半径/音量/语速设置。若喇叭安装在 Create Aeronautics 载具上，广播半径以载具在真实世界中的位置计算，请确认玩家位于载具实际位置附近。
 - 飞艇/载具上的喇叭无法打开或提示太远：确认服务端与客户端均安装了兼容版本的 Sable（Create Aeronautics 已内置）；若载具已被拆解或子世界未加载，方块实体不可用。另请确认玩家距离载具真实位置不超过 64 格。
-- 自动播报不触发：确认服务端与客户端都安装 CRN 及 DragonLib，且服务端 CRN 后端已启动（日志有 `[CRN Railway Backend] Train data backend started.`）；在“自动”页开启自动播报并绑定一个 CRN 已知车站，点击保存；确认方块所在区块已加载；确认列车在查询范围内且过滤条件未将其排除；取消车次只播取消、不播检票；`dep + 10 秒` 后不会再补报。若刚切换绑定车站，旧车次播报状态会被清空。循环列车按“车次+本圈计划发车时刻”记录播报状态，每一圈都会重新播报，同一圈因晚点改变实际发车时刻不会重复播报。
-- 自动页显示“未安装铁路导航”或车站列表为空：未安装/未加载 CRN，或 CRN 后端尚未激活/尚未有已知车站；确认 mods 中同时有 Create Railways Navigator 与其前置 DragonLib。安装后需要重新打开广播终端以刷新车站列表。
-- 联机时无法同步/进服后被踢：1.0.6 系列网络协议版本为 4，请确保服务端与所有客户端都使用同一版本（当前测试版推荐统一 `createplatformbroadcast-1.0.6-beta-2.jar`），不要与 1.0.5 或更旧版本混用。
-- 站台显示器不显示车次：确认服务端与客户端都安装 CRN 及 DragonLib（状态点为黄色表示未检测到 CRN），并在显示器界面绑定一个 CRN 已知车站；若使用“同步广播服务器”，还需确认绑定的广播服务器已加载、范围内且其绑定的喇叭已设置自动车站；未绑定车站时屏幕会提示“尚未绑定车站”，此时底部公告仍可正常显示。
+- 联机时无法同步/进服后被踢：1.0.6 系列网络协议版本为 4，请确保服务端与所有客户端都使用同一版本（当前测试版推荐统一 `createplatformbroadcast-1.0.6-beta-3.jar`），不要与 1.0.5 或更旧版本混用。
+- 模拟铁路列车不触发自动播报 / 显示器不显示模拟铁路列车：确认服务端**和**客户端都安装了 Create: Simurail（模拟铁路，本兼容仅 NeoForge 1.21.1 版提供）并已安装 Create 6.0.x；确认喇叭/显示器绑定了正确的 Create 车站名（可在绑定车站列表中直接选择）；列车停在绑定 Create 车站 32 格内或在转向架上设置了探测距离并探测到该车站；检查车次过滤（按转向架组显示名匹配）以及线路过滤/站台过滤是否填写了关键词（填写后会隐藏模拟铁路列车）；自动页需开启自动播报开关，到达播报需在过滤页开启“到达播报”；离开车站后才会播报停止检票，区块卸载导致的消失只静默关闭记录。模拟铁路没有时刻表，因此不会播报晚点、取消，也不受提前开始/停止秒数影响。
+- 自动播报不触发：确认服务端与客户端都安装 CRN 及 DragonLib（或安装模拟铁路并使用 Create 车站，见上一条），且服务端 CRN 后端已启动（日志有 `[CRN Railway Backend] Train data backend started.`）；在“自动”页开启自动播报并绑定一个已知车站，点击保存；确认方块所在区块已加载；确认列车在查询范围内且过滤条件未将其排除；取消车次只播取消、不播检票；`dep + 10 秒` 后不会再补报。若刚切换绑定车站，旧车次播报状态会被清空。循环列车按“车次+本圈计划发车时刻”记录播报状态，每一圈都会重新播报，同一圈因晚点改变实际发车时刻不会重复播报。
+- 自动页显示“未安装铁路导航”或车站列表为空：未安装/未加载 CRN 且未安装模拟铁路，或 CRN 后端尚未激活/尚未有已知车站；确认 mods 中同时有 Create Railways Navigator 与其前置 DragonLib（或安装模拟铁路后会合并 Create 全局车站）。安装后需要重新打开广播终端以刷新车站列表。
+- 站台显示器不显示车次：确认服务端与客户端都安装 CRN 及 DragonLib（状态点为黄色表示未检测到 CRN 与模拟铁路），并在显示器界面绑定一个已知车站；若使用“同步广播服务器”，还需确认绑定的广播服务器已加载、范围内且其绑定的喇叭已设置自动车站；未绑定车站时屏幕会提示“尚未绑定车站”，此时底部公告仍可正常显示。仅安装模拟铁路时，只有当前停靠在绑定车站的模拟铁路列车会显示（终到站/站台“—”、时间“--:--”、状态“正在检票”），且不会受 CRN 车次影响。
 - 站台显示器屏幕不拼接或显示“屏幕过大”：只有同朝向且相邻（左右/上下）的显示器会自动拼接；最大支持宽 16 × 高 8、共 128 块，超出会显示“屏幕过大”；不规则形状按外接矩形定位，缺失方块的位置会留空。
 - 站台显示器没有权限或打不开：操作距离为 64 格；默认“允许非 OP 操作”为开，若关闭则需要 OP 权限等级 2。
 - 站台显示器公告不滚动：公告文字能完整放入底部区域时会居中静态显示，超过区域宽度才会循环滚动；公告留空时同步模式会改用广播服务器的远程播报文字。
-- 站台显示器没有输出红石信号：信号仅在绑定车站的显示车次出现“正在检票”时开启（v1.0.6-beta-2 起），需已安装并激活 CRN、已绑定车站且开启“显示 CRN 车次”；车次进入“停止检票 / 已发车 / 已取消”或没有检票车次时信号自动关闭；延迟中的车次显示为“晚点 X 分”期间不输出信号。信号由整块屏幕的每个方块输出，可直接在任意一块旁边接红石线；主方块每 2 秒刷新一次，状态变化后最迟约 2 秒内生效。
+- 站台显示器没有输出红石信号：信号仅在绑定车站的显示车次出现“正在检票”时开启（v1.0.6-beta-2 起，v1.0.6-beta-3 起模拟铁路在站列车同样触发），需已安装并激活 CRN（或已安装模拟铁路）且对应列车在站/进入检票状态、已绑定车站并开启“显示 CRN 车次”；车次进入“停止检票 / 已发车 / 已取消”或没有检票车次时信号自动关闭；延迟中的车次显示为“晚点 X 分”期间不输出信号。信号由整块屏幕的每个方块输出，可直接在任意一块旁边接红石线；主方块每 2 秒刷新一次，状态变化后最迟约 2 秒内生效。
 - 广播服务器远程/定时播报没有声音：确认目标分组内有已绑定喇叭、喇叭所在区块已加载且未在冷却；远程播报与定时播报均沿用各喇叭自身的广播半径、音量、语速与提示音，范围内需有在线玩家。修改分组/文本/时段时间后请点击底部“保存”；若提示“已匹配到喇叭，但它们所在区块未加载或正在冷却”，请靠近或加载对应区块后重试。
 - 绑定模式下右键喇叭没有绑定：确认已先打开广播服务器界面并在“喇叭与分组”页开启“绑定模式”，关闭界面后 10 分钟内在 64 格范围内右键喇叭；潜行+右键可解绑。也可直接使用“扫描并绑定 24 格内喇叭”。
 - 定时播报不触发：确认对应时段的启用开关已开启且文本非空并已点击“保存”；时间按游戏内时间计算（`dayTime=0` 是 06:00，不是 00:00），可用 `/time set` 验证；广播服务器所在区块需加载。同一时段每天只触发一次，触发记录保存在方块实体中。
 - 打开广播服务器界面报错或没有权限：默认允许非 OP 操作，若管理员关闭了该开关则需要 OP 权限等级 2；请确认距离广播服务器不超过 64 格。
-- 自动页按钮/滑块点不动：v1.0.4.1 及更早版本存在隐藏文本框拦截自动页顶部鼠标点击的问题，v1.0.4.2 起已修复并保留至 1.0.6-beta-2；请确认 mods 中使用 `createplatformbroadcast-1.0.6-beta-2.jar` 并移除旧 jar。
-- 打开创造模式物品栏时游戏崩溃并提示本模组：这是 v1.0.4 的已知问题，v1.0.4.1 起已修复；请确认 mods 中使用 `createplatformbroadcast-1.0.6-beta-2.jar` 并移除旧 jar。
+- 自动页按钮/滑块点不动：v1.0.4.1 及更早版本存在隐藏文本框拦截自动页顶部鼠标点击的问题，v1.0.4.2 起已修复并保留至 1.0.6-beta-3；请确认 mods 中使用 `createplatformbroadcast-1.0.6-beta-3.jar` 并移除旧 jar。
+- 打开创造模式物品栏时游戏崩溃并提示本模组：这是 v1.0.4 的已知问题，v1.0.4.1 起已修复；请确认 mods 中使用 `createplatformbroadcast-1.0.6-beta-3.jar` 并移除旧 jar。
 - 非 OP 无法保存/触发：请让 OP 在 GUI 中打开“允许非 OP 操作”。
 - 自定义 WAV 不生效：检查路径为运行目录下 `config\stationbroadcast\start.wav` / `end.wav`，且为可解码的 PCM WAV；损坏文件会自动回退。
 

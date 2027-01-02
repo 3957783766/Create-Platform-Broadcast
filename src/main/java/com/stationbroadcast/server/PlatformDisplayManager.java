@@ -1,12 +1,15 @@
 package com.stationbroadcast.server;
 
 import com.stationbroadcast.StationBroadcastMod;
+import com.stationbroadcast.auto.SimurailTrainPresence;
 import com.stationbroadcast.auto.TrainService;
 import com.stationbroadcast.block.BroadcastServerBlockEntity;
 import com.stationbroadcast.block.PlatformDisplayBlock;
 import com.stationbroadcast.block.PlatformDisplayBlockEntity;
 import com.stationbroadcast.block.StationSpeakerBlockEntity;
 import com.stationbroadcast.compat.RailwayNavigatorCompat;
+import com.stationbroadcast.compat.RailwaySupport;
+import com.stationbroadcast.compat.SimurailCompat;
 import com.stationbroadcast.config.AutoSettings;
 import com.stationbroadcast.config.BoundSpeaker;
 import com.stationbroadcast.config.BroadcastServerConfig;
@@ -222,15 +225,36 @@ public final class PlatformDisplayManager {
         display.setLastRefreshGameTime(level.getGameTime());
         PlatformDisplayConfig config = display.getConfig();
         ResolvedSource resolved = resolveSource(level, config);
-        boolean railwayAvailable = RailwayNavigatorCompat.isAvailable() && RailwayNavigatorCompat.isActive();
+        boolean crnActive = RailwayNavigatorCompat.isAvailable() && RailwayNavigatorCompat.isActive();
+        boolean simurailAvailable = SimurailCompat.isAvailable();
+        boolean railwayAvailable = crnActive || simurailAvailable;
         List<DisplayRow> rows = List.of();
         if (config.showTrains() && !resolved.station().isBlank() && railwayAvailable) {
-            long now = RailwayNavigatorCompat.currentTime(level.getGameTime());
-            List<TrainService> services = RailwayNavigatorCompat.getUpcomingServices(
-                    resolved.station(), now, DISPLAY_HORIZON_TICKS);
-            rows = PlatformDisplayLogic.buildRows(config.maxRows(),
-                    resolved.lineFilter(), resolved.trainFilter(), resolved.platformFilter(),
-                    services, now);
+            List<DisplayRow> combined = new ArrayList<>();
+            if (crnActive) {
+                long now = RailwayNavigatorCompat.currentTime(level.getGameTime());
+                List<TrainService> services = RailwayNavigatorCompat.getUpcomingServices(
+                        resolved.station(), now, DISPLAY_HORIZON_TICKS);
+                combined.addAll(PlatformDisplayLogic.buildRows(config.maxRows(),
+                        resolved.lineFilter(), resolved.trainFilter(), resolved.platformFilter(),
+                        services, now));
+            }
+            if (simurailAvailable) {
+                List<String> names = new ArrayList<>();
+                for (SimurailTrainPresence train : SimurailCompat.observeTrains(level, resolved.station())) {
+                    if (train.atStation()) {
+                        names.add(train.name());
+                    }
+                }
+                combined.addAll(PlatformDisplayLogic.buildSimurailRows(config.maxRows(),
+                        resolved.lineFilter(), resolved.trainFilter(), resolved.platformFilter(), names));
+            }
+            int limit = Math.max(PlatformDisplayConfig.MIN_ROWS,
+                    Math.min(PlatformDisplayConfig.MAX_ROWS, config.maxRows()));
+            if (combined.size() > limit) {
+                combined = new ArrayList<>(combined.subList(0, limit));
+            }
+            rows = List.copyOf(combined);
         }
         PlatformDisplayData data = new PlatformDisplayData(rows, resolved.station(),
                 railwayAvailable, layout.oversized(), resolved.notice());
@@ -420,8 +444,8 @@ public final class PlatformDisplayManager {
         ServerLevel level = target.serverLevel();
         PlatformDisplayConfig config = display.getConfig();
         ResolvedSource resolved = resolveSource(level, config);
-        boolean railwayAvailable = RailwayNavigatorCompat.isAvailable() && RailwayNavigatorCompat.isActive();
-        List<String> stations = railwayAvailable ? RailwayNavigatorCompat.knownStations() : List.of();
+        boolean railwayAvailable = RailwaySupport.isActive();
+        List<String> stations = railwayAvailable ? RailwaySupport.knownStations(level) : List.of();
         List<BlockPos> nearbyServers = nearbyServersWith(level, pos, config.serverPos());
         try {
             PacketDistributor.sendToPlayer(target, new SyncDisplayConfigS2CPayload(

@@ -3,7 +3,7 @@ package com.stationbroadcast.server;
 import com.stationbroadcast.StationBroadcastMod;
 import com.stationbroadcast.auto.AutoBroadcastEngine;
 import com.stationbroadcast.block.StationSpeakerBlockEntity;
-import com.stationbroadcast.compat.RailwayNavigatorCompat;
+import com.stationbroadcast.compat.RailwaySupport;
 import com.stationbroadcast.compat.SableCompat;
 import com.stationbroadcast.config.SpeakerConfig;
 import com.stationbroadcast.network.BroadcastS2CPayload;
@@ -53,8 +53,8 @@ public final class BroadcastManager {
             return;
         }
         speaker.setConfig(sanitized);
-        boolean railwayAvailable = RailwayNavigatorCompat.isActive();
-        List<String> stations = railwayAvailable ? RailwayNavigatorCompat.knownStations() : List.of();
+        boolean railwayAvailable = RailwaySupport.isActive();
+        List<String> stations = railwayAvailable ? RailwaySupport.knownStations(player.serverLevel()) : List.of();
         Vec3 center = speakerWorldPosition(player.serverLevel(), pos);
         for (ServerPlayer other : player.serverLevel().players()) {
             if (other != player && other.distanceToSqr(center) > MAX_USE_DISTANCE * MAX_USE_DISTANCE) {

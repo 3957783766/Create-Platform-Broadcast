@@ -106,6 +106,47 @@ public final class PlatformDisplayLogic {
         return List.copyOf(rows);
     }
 
+    /**
+     * Rows for Simurail trains currently at the station. Simurail has no
+     * timetable, destination or platform, so rows show the train name with
+     * placeholder destination/time and a boarding status.
+     */
+    public static List<DisplayRow> buildSimurailRows(int maxRows, String lineFilter, String trainFilter,
+                                                     String platformFilter, List<String> trainNames) {
+        int limit = Math.max(PlatformDisplayConfig.MIN_ROWS, Math.min(PlatformDisplayConfig.MAX_ROWS, maxRows));
+        if (trainNames == null || trainNames.isEmpty()) {
+            return List.of();
+        }
+        if (!AutoBroadcastText.matchesFilter(lineFilter, "")
+                || !AutoBroadcastText.matchesFilter(platformFilter, "")) {
+            return List.of();
+        }
+        List<String> names = new ArrayList<>();
+        for (String raw : trainNames) {
+            if (raw == null) {
+                continue;
+            }
+            String name = raw.strip();
+            if (name.isEmpty()) {
+                name = "列车";
+            }
+            if (!AutoBroadcastText.matchesFilter(trainFilter, name)) {
+                continue;
+            }
+            names.add(name);
+        }
+        names.sort(String.CASE_INSENSITIVE_ORDER);
+        List<DisplayRow> rows = new ArrayList<>(Math.min(limit, names.size()));
+        for (String name : names) {
+            if (rows.size() >= limit) {
+                break;
+            }
+            rows.add(new DisplayRow(name, DisplayRow.EMPTY_VALUE, DisplayRow.EMPTY_VALUE,
+                    DisplayRow.UNKNOWN_TIME, 0, DisplayRow.Status.BOARDING));
+        }
+        return List.copyOf(rows);
+    }
+
     public static String statusTextKey(DisplayRow.Status status) {
         return (status == null ? DisplayRow.Status.WAITING : status).translationKey();
     }

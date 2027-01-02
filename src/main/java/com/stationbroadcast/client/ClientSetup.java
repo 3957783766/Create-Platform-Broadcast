@@ -1,13 +1,16 @@
 package com.stationbroadcast.client;
 
 import com.stationbroadcast.StationBroadcastMod;
+import com.stationbroadcast.client.ponder.PonderSetup;
 import com.stationbroadcast.registry.ModBlockEntities;
 import com.stationbroadcast.registry.ModMenus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
@@ -17,6 +20,13 @@ public final class ClientSetup {
     private static boolean betaNoticeShown;
 
     private ClientSetup() {
+    }
+
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        if (ModList.get().isLoaded("ponder")) {
+            PonderSetup.register();
+        }
     }
 
     @SubscribeEvent
